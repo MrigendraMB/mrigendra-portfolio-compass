@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Portfolio architecture
+- Keep public profile facts, project data and deterministic demo responses in the shared portfolio data module so pages and the assistant remain consistent.
+- Use reusable portfolio presentation components with semantic styling in the global stylesheet; keep public content pages as separate TanStack file routes.
+- The assistant is intentionally a local fallback with one in-memory conversation, not a live RAG or model endpoint; do not add inference or persistence until requested.
+- Compose the assistant with AI Elements message, conversation and prompt-input primitives to preserve accessible chat behavior.
+- Keep the CV action as an availability dialog until the owner supplies a PDF; then serve the file from the configured same-origin CV URL.
