@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PortfolioLayout, AskButton, CVButton, SocialLinks } from "@/components/portfolio/layout";
 import { ProjectCards } from "@/components/portfolio/projects";
 import { Assistant } from "@/components/portfolio/assistant";
-import portrait from "@/assets/mrigendra-portrait.asset.json";
+import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -75,7 +75,6 @@ function Index() {
               <MapPin className="size-3 text-primary" />
               Patan, Nepal
             </div>
-            <span className="portrait-code">&lt; always learning /&gt;</span>
           </div>
           <Assistant />
         </div>

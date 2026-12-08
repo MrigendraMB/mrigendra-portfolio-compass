@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortfolioLayout, SocialLinks, CVButton } from "@/components/portfolio/layout";
-import portrait from "@/assets/mrigendra-portrait.asset.json";
+import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [

@@ -340,17 +340,28 @@ html {
 .portrait-frame {
   position: relative;
   height: 282px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
   overflow: hidden;
-  background: var(--portrait);
+  isolation: isolate;
+}
+.portrait-frame::before {
+  content: "";
+  position: absolute;
+  width: 260px;
+  max-width: 85%;
+  aspect-ratio: 1;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--card);
+  z-index: -1;
 }
 .portrait-frame img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 43%;
-  mix-blend-mode: multiply;
+  object-fit: contain;
+  object-position: center bottom;
+  mask-image: linear-gradient(to bottom, oklch(0 0 0) 0%, oklch(0 0 0) 86%, transparent 100%);
 }
 .portrait-caption {
   position: absolute;
