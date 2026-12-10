@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, MessageSquare, Download, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,7 +9,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Assistant } from "./assistant";
 import { profile } from "@/lib/portfolio";
 export function SocialLinks() {
   return (
@@ -81,36 +80,6 @@ export function CVButton() {
     </>
   );
 }
-export function AskButton({ compact = false }: { compact?: boolean }) {
-  const [open, setOpen] = useState(false);
-  function ask() {
-    const chat = document.getElementById("ask-ai");
-    if (chat) {
-      chat.scrollIntoView({ behavior: "smooth", block: "center" });
-      chat.querySelector("textarea")?.focus({ preventScroll: true });
-    } else setOpen(true);
-  }
-  return (
-    <>
-      <Button size={compact ? "default" : "lg"} onClick={ask}>
-        <MessageSquare />
-        {compact ? "Ask AI" : "Ask My AI"}
-        {!compact && <ArrowUpRight />}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="p-0 overflow-hidden">
-          <DialogHeader className="sr-only">
-            <DialogTitle>Ask about Mrigendra</DialogTitle>
-            <DialogDescription>
-              Portfolio assistant with temporary conversation history
-            </DialogDescription>
-          </DialogHeader>
-          <Assistant focusOnMount />
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
 export function PortfolioLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
@@ -133,7 +102,6 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <AskButton compact />
       </header>
       <main>{children}</main>
       <footer className="site-footer">
