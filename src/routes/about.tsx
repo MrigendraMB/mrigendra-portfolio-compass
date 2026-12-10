@@ -6,16 +6,16 @@ import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About - Mrigendra Man Baidhya" },
+      { title: "About — Mrigendra Man Baidhya" },
       {
         name: "description",
         content:
           "Mrigendra is a final-year BSc (Hons) Computer Science student specializing in AI at Taylor’s University (IIMS), based in Patan, Nepal.",
       },
-      { property: "og:title", content: "About - Mrigendra Man Baidhya" },
+      { property: "og:title", content: "About — Mrigendra Man Baidhya" },
       {
         property: "og:description",
-        content: "A hands-on computer science student in Nepal.",
+        content: "A curious, hands-on AI-specialized computer science student in Nepal.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,6 +65,7 @@ function About() {
               <p className="text-xs text-muted-foreground mt-2">
                 AI Specialization · Taylor’s University (IIMS)
               </p>
+              <p className="eyebrow mt-2">STUDENT ID: 0369878</p>
             </div>
           </div>
           <div>

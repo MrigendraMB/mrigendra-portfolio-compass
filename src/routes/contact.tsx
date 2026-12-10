@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Mail, Linkedin, Github, MapPin } from "lucide-react";
+import { ArrowUpRight, Mail, Linkedin, Github, Globe, MapPin } from "lucide-react";
 import { PortfolioLayout } from "@/components/portfolio/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,16 +9,16 @@ import { profile } from "@/lib/portfolio";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact - Mrigendra Man Baidhya" },
+      { title: "Contact — Mrigendra Man Baidhya" },
       {
         name: "description",
         content:
-          "Contact Mrigendra Man Baidhya about AI/ML, Python and software engineering job opportunities.",
+          "Contact Mrigendra Man Baidhya about AI/ML, Python and software engineering internship opportunities.",
       },
-      { property: "og:title", content: "Contact - Mrigendra Man Baidhya" },
+      { property: "og:title", content: "Contact — Mrigendra Man Baidhya" },
       {
         property: "og:description",
-        content: "Get in touch about job opportunities and practical AI or software projects.",
+        content: "Get in touch about internships and practical AI or software projects.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -49,15 +49,15 @@ function Contact() {
           something useful<span className="brand-dot">.</span>
         </h1>
         <p>
-          I’m looking for a job in AI/ML, Python or software engineering. If you have an opening or
-          want to talk about a project, I’d be happy to hear from you.
+          I’m available for AI/ML, Python and software engineering internships. If you have an
+          opportunity—or just want to talk about a project—I’d be happy to hear from you.
         </p>
       </div>
       <div className="contact-grid">
         <div>
           <div className="eyebrow">
             <span className="status-dot" />
-            OPEN TO WORK
+            OPEN TO INTERNSHIPS
           </div>
           <a className="contact-row" href={`mailto:${profile.email}`}>
             <Mail className="size-5 text-primary" />
@@ -72,6 +72,11 @@ function Contact() {
           <a className="contact-row" href={profile.github} target="_blank" rel="noreferrer">
             <Github className="size-5 text-primary" />
             GitHub / mrigendramb
+            <ArrowUpRight className="ml-auto size-4" />
+          </a>
+          <a className="contact-row" href={profile.website} target="_blank" rel="noreferrer">
+            <Globe className="size-5 text-primary" />
+            mrigendramb.com.np
             <ArrowUpRight className="ml-auto size-4" />
           </a>
           <div className="contact-row">
@@ -107,7 +112,7 @@ function Contact() {
             <Textarea
               id="message"
               name="message"
-              placeholder="Tell me about the opportunity..."
+              placeholder="Tell me about the opportunity…"
               rows={5}
               required
             />

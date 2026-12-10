@@ -1,14 +1,24 @@
-# Mrigendra Portfolio
+# Mrigendra Portfolio Compass
 
-A personal portfolio built with TanStack Start, React, TypeScript, and Tailwind CSS.
+Implement exactly the screenshot and nothing else
+
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4eea9db6-7847-43b9-bfd4-aa02c5852ba8).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
-Install [Bun](https://bun.sh/) and run:
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-bun install
-bun run dev
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
 ```
-
-Run checks with `bun run test`, `bun run lint`, and `bun run build`.

@@ -4,13 +4,13 @@ import { ProjectCards } from "@/components/portfolio/projects";
 export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
-      { title: "Projects - Mrigendra Man Baidhya" },
+      { title: "Projects — Mrigendra Man Baidhya" },
       {
         name: "description",
         content:
           "Explore student attention analysis, facial recognition attendance and machine learning projects by Mrigendra Man Baidhya.",
       },
-      { property: "og:title", content: "Projects - Mrigendra Man Baidhya" },
+      { property: "og:title", content: "Projects — Mrigendra Man Baidhya" },
       {
         property: "og:description",
         content: "Computer vision, Python automation and practical machine learning.",

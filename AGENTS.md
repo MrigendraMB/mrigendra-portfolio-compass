@@ -1,11 +1,37 @@
-# Project Notes
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
 
-- This portfolio uses TanStack Start, React, TypeScript, and Tailwind CSS.
-- Keep public profile facts and project details in `src/lib/portfolio.ts`.
-- Keep each public page in its own TanStack file route under `src/routes/`.
-- Keep project descriptions accurate and limited to work represented in the portfolio.
-- Run `bun run test`, `bun run lint`, and `bun run build` before publishing changes.
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `add_connector` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
 
 ## Portfolio architecture
-- Use shared portfolio components and semantic styles from the global stylesheet.
-- Keep the CV action as an availability dialog until the owner supplies a PDF; then serve it from the configured same-origin CV URL.
+- Keep public profile facts, project data and deterministic demo responses in the shared portfolio data module so pages and the assistant remain consistent.
+- Use reusable portfolio presentation components with semantic styling in the global stylesheet; keep public content pages as separate TanStack file routes.
+- The assistant is intentionally a local fallback with one in-memory conversation, not a live RAG or model endpoint; do not add inference or persistence until requested.
+- Compose the assistant with AI Elements message, conversation and prompt-input primitives to preserve accessible chat behavior.
+- Keep the CV action as an availability dialog until the owner supplies a PDF; then serve the file from the configured same-origin CV URL.
