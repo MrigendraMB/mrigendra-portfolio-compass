@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortfolioLayout, CVButton, SocialLinks } from "@/components/portfolio/layout";
 import { ProjectCards } from "@/components/portfolio/projects";
+import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -67,6 +68,16 @@ function Index() {
             <div className="stat">
               <strong className="flex items-center gap-1.5">Available Now</strong>
               <span>Open to work</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="portrait-frame">
+            {/* Replace this asset with your own /images/profile.jpg if desired. */}
+            <img src={portrait.url} alt="Mrigendra Man Baidhya" />
+            <div className="portrait-caption">
+              <MapPin className="size-3 text-primary" />
+              Patan, Nepal
             </div>
           </div>
         </div>

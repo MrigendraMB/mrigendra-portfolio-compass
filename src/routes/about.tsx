@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, GraduationCap } from "lucide-react";
+import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortfolioLayout, SocialLinks, CVButton } from "@/components/portfolio/layout";
+import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
@@ -36,6 +37,16 @@ function About() {
         </h1>
       </div>
       <div className="about-grid">
+        <div>
+          <div className="portrait-frame">
+            <img src={portrait.url} alt="Mrigendra Man Baidhya" />
+            <span className="portrait-caption">
+              <MapPin className="size-3" />
+              Patan, Nepal
+            </span>
+          </div>
+          <SocialLinks />
+        </div>
         <div className="space-y-6">
           <p className="text-sm leading-8 text-muted-foreground">
             I’m Mrigendra, a final-year BSc (Hons) Computer Science student specializing in
@@ -84,7 +95,6 @@ function About() {
             </Button>
             <CVButton />
           </div>
-          <SocialLinks />
         </div>
       </div>
     </PortfolioLayout>
