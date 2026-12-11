@@ -19,7 +19,7 @@ import { getFallbackAnswer } from "@/lib/portfolio";
 const prompts = [
   "Summarize his AI/ML projects",
   "What did he build for his capstone?",
-  "Is he ready for Python/ML intern roles?",
+  "Is he ready for Python/ML job roles?",
 ];
 type PortfolioMessage = UIMessage & { sources?: string[] };
 export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) {
@@ -60,16 +60,16 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     }, 650);
   }
   return (
-    <section className="chat-card" id="ask-ai" aria-label="Ask about Mrigendra">
+    <section className="chat-card" id="portfolio-qa" aria-label="Ask about Mrigendra">
       <div className="chat-heading">
         <div className="flex items-center gap-3">
-          <span className="agent-mark">m/</span>
+          <span className="agent-mark">Q&amp;A</span>
           <div>
-            <h2 className="chat-title">Ask about Mrigendra</h2>
-            <p className="chat-label">PORTFOLIO ASSISTANT</p>
+            <h2 className="chat-title">Quick Q&amp;A</h2>
+            <p className="chat-label">PROJECTS &amp; BACKGROUND</p>
           </div>
         </div>
-        {messages.length > 0 ? (
+        {messages.length > 0 && (
           <Button
             variant="ghost"
             size="icon"
@@ -83,19 +83,12 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
           >
             <RotateCcw />
           </Button>
-        ) : (
-          <span className="eyebrow">
-            <span className="status-dot" />
-            DEMO
-          </span>
         )}
       </div>
       {messages.length === 0 ? (
         <>
           <p className="chat-welcome">
-            A little context, straight from my portfolio.
-            <br />
-            What would you like to know?
+            Pick a topic or ask about my projects, stack, and background.
           </p>
           <div className="quick-prompts">
             {prompts.map((prompt) => (
@@ -134,7 +127,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
                 </MessageContent>
               </Message>
             ))}
-            {busy && <Shimmer className="text-xs">Checking the portfolio…</Shimmer>}
+            {busy && <Shimmer className="text-xs">Looking that up…</Shimmer>}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
@@ -144,7 +137,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
           <PromptInputTextarea
             ref={textarea}
             aria-label="Ask a question about Mrigendra"
-            placeholder="Ask a question…"
+            placeholder="Ask about projects, skills, or contact…"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="min-h-10 text-xs"
@@ -161,8 +154,8 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         </PromptInput>
       </div>
       <div className="chat-footer">
-        <span>CURATED PORTFOLIO · DEMO ANSWERS</span>
-        <span>NO HISTORY SAVED</span>
+        <span>ANSWERS FROM PORTFOLIO NOTES</span>
+        <span>SESSION ONLY</span>
       </div>
     </section>
   );

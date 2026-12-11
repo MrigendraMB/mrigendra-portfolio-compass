@@ -2,20 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortfolioLayout, SocialLinks, CVButton } from "@/components/portfolio/layout";
-import portrait from "@/assets/mrigendra-cutout-framed.asset.json";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Mrigendra Man Baidhya" },
+      { title: "About - Mrigendra Man Baidhya" },
       {
         name: "description",
         content:
           "Mrigendra is a final-year BSc (Hons) Computer Science student specializing in AI at Taylor’s University (IIMS), based in Patan, Nepal.",
       },
-      { property: "og:title", content: "About — Mrigendra Man Baidhya" },
+      { property: "og:title", content: "About - Mrigendra Man Baidhya" },
       {
         property: "og:description",
-        content: "A curious, hands-on AI-specialized computer science student in Nepal.",
+        content: "A hands-on AI-specialized computer science student in Nepal.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,18 +27,18 @@ function About() {
     <PortfolioLayout>
       <div className="page-intro">
         <div className="eyebrow">
-          <span className="text-primary">02 /</span> A LITTLE ABOUT ME
+          <span className="text-primary">02 /</span> ABOUT ME
         </div>
         <h1>
-          Curious by nature.
+          Building practical
           <br />
-          Hands-on by choice<span className="brand-dot">.</span>
+          software<span className="brand-dot">.</span>
         </h1>
       </div>
       <div className="about-grid">
         <div>
           <div className="portrait-frame">
-            <img src={portrait.url} alt="Mrigendra Man Baidhya" />
+            <img src="/images/mrigendra-portrait.png" alt="Mrigendra Man Baidhya" />
             <span className="portrait-caption">
               <MapPin className="size-3" />
               Patan, Nepal
@@ -55,8 +54,8 @@ function About() {
           </p>
           <p className="text-sm leading-8 text-muted-foreground">
             My work explores computer vision, machine learning, and practical web applications. I’m
-            comfortable building in Python and Linux, experimenting with local models, and learning
-            by making things work.
+            comfortable building in Python and Linux, running local models, and learning by shipping
+            working code.
           </p>
           <div className="contact-row">
             <GraduationCap className="text-primary size-5" />
@@ -65,7 +64,6 @@ function About() {
               <p className="text-xs text-muted-foreground mt-2">
                 AI Specialization · Taylor’s University (IIMS)
               </p>
-              <p className="eyebrow mt-2">STUDENT ID: 0369878</p>
             </div>
           </div>
           <div>

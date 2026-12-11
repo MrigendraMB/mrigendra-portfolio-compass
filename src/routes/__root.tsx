@@ -81,14 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mrigendra Man Baidhya — Portfolio" },
+      { title: "Mrigendra Man Baidhya - Portfolio" },
       {
         name: "description",
         content:
-          "AI/ML, computer vision and Python projects by Mrigendra Man Baidhya, based in Patan, Nepal.",
+          "Software, AI/ML, computer vision and Python projects by Mrigendra Man Baidhya, based in Patan, Nepal.",
       },
       { name: "author", content: "Mrigendra Man Baidhya" },
-      { property: "og:title", content: "Mrigendra Man Baidhya — Portfolio" },
+      { property: "og:title", content: "Mrigendra Man Baidhya - Portfolio" },
       { property: "og:description", content: "Practical AI/ML and software projects from Nepal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -398,11 +398,12 @@ html {
   border-bottom: 1px solid var(--border);
 }
 .agent-mark {
-  width: 29px;
+  min-width: 29px;
   height: 29px;
+  padding-inline: 8px;
   display: grid;
   place-items: center;
-  font: 12px var(--font-mono);
+  font: 10px var(--font-mono);
   background: var(--secondary);
   color: var(--primary);
   border-radius: 5px;

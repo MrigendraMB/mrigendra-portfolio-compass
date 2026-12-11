@@ -84,7 +84,7 @@ export function CVButton() {
 export function AskButton({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   function ask() {
-    const chat = document.getElementById("ask-ai");
+    const chat = document.getElementById("portfolio-qa");
     if (chat) {
       chat.scrollIntoView({ behavior: "smooth", block: "center" });
       chat.querySelector("textarea")?.focus({ preventScroll: true });
@@ -94,7 +94,7 @@ export function AskButton({ compact = false }: { compact?: boolean }) {
     <>
       <Button size={compact ? "default" : "lg"} onClick={ask}>
         <MessageSquare />
-        {compact ? "Ask AI" : "Ask My AI"}
+        {compact ? "Q&A" : "Quick Q&A"}
         {!compact && <ArrowUpRight />}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -102,7 +102,7 @@ export function AskButton({ compact = false }: { compact?: boolean }) {
           <DialogHeader className="sr-only">
             <DialogTitle>Ask about Mrigendra</DialogTitle>
             <DialogDescription>
-              Portfolio assistant with temporary conversation history
+              Quick portfolio Q&A with temporary session history
             </DialogDescription>
           </DialogHeader>
           <Assistant focusOnMount />
@@ -148,7 +148,7 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
           rel="noreferrer"
           className="flex items-center gap-1"
         >
-          Built with curiosity
+          GitHub / mrigendramb
           <ArrowUpRight className="size-3" />
         </a>
       </footer>
