@@ -1,0 +1,126 @@
+{
+  "identity": {
+    "name": "Mrigendra Man Baidhya",
+    "preferredName": "Mrigendra",
+    "preferredIntro": "I'm Mrigendra, a Computer Science student interested in software development and AI/ML.",
+    "location": "Kathmandu, Nepal",
+    "careerDirection": "Full-Stack Developer with AI Engineering capabilities",
+    "jobMarketContext": "Especially interested in AI/ML engineering, while also building full-stack and general software development capabilities because dedicated AI/ML roles are relatively scarce in Nepal."
+  },
+  "education": {
+    "degree": "Bachelor of Computer Science (BCS)",
+    "institution": "IIMS (affiliated with Taylor's University)",
+    "status": "Completed all academic modules",
+    "industrialTraining": "8 months, January to August 2027",
+    "expectedGraduation": "Late 2027"
+  },
+  "availability": {
+    "openTo": ["Internships", "Full-time opportunities", "Remote positions"],
+    "rolesOfInterest": [
+      "Full-stack development",
+      "Software engineering",
+      "AI engineering",
+      "Machine learning",
+      "Data science",
+      "General IT opportunities"
+    ]
+  },
+  "experience": {
+    "formalEmployment": false,
+    "freelance": false,
+    "priorInternships": false,
+    "volunteering": false,
+    "summary": "No formal professional employment, freelance work, internships, volunteering, or paid software development experience yet. All experience comes from academic modules, group/individual projects, and self-directed building."
+  },
+  "technicalInterests": [
+    "Generative AI and LLMs",
+    "Machine Learning",
+    "Deep Learning",
+    "Computer Vision",
+    "Natural Language Processing",
+    "AI Agents",
+    "Full-stack development",
+    "Data visualization",
+    "Computer hardware and technology"
+  ],
+  "skills": {
+    "honestyPolicy": "Can read and understand code reasonably well, but still developing independent ability to implement complete applications from scratch in Python, HTML, CSS, JavaScript, and OpenCV. Academic/project exposure must never be misrepresented as professional mastery.",
+    "programmingAndDevelopment": ["Python", "HTML", "CSS", "JavaScript", "TypeScript", "React", "TanStack Start", "SQL"],
+    "aiAndMl": ["Machine Learning", "Deep Learning", "Computer Vision", "OpenCV", "Natural Language Processing", "scikit-learn", "Pandas"],
+    "llmEngineering": ["Local LLMs (Ollama, Qwen ~3.5B)", "Gemini API", "RAG (Retrieval-Augmented Generation)", "BM25", "Vector retrieval", "Reranking", "RAG evaluation", "AI Agents"],
+    "dataVisualization": {
+      "tableauProficiency": "Decent / intermediate",
+      "capabilities": ["Tableau", "Dashboard creation", "Charts and graphs", "Visual presentation of data", "Communicating insights through visualizations"],
+      "tableauProfile": "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
+      "verifiedWorkbooks": [
+        { "title": "IDV_P", "view": "Dashboard 1", "scope": "Individual", "url": "https://public.tableau.com/views/IDV_P_17948755814500/Dashboard1" },
+        { "title": "Indv_mrigendra", "view": "Dashboard 1", "scope": "Individual", "url": "https://public.tableau.com/views/Indv_mrigendra_17949664339420/Dashboard1" },
+        { "title": "DV_GroupAssignment", "view": "Map", "scope": "Group Assignment", "url": "https://public.tableau.com/views/DV_GroupAssignment_17956224033300/Map" }
+      ],
+      "note": "Do not invent specific datasets, metrics, or stories for these Tableau workbooks because detailed dataset descriptions are not available."
+    },
+    "computerHardware": {
+      "strengths": "Confidently troubleshoots PCs and laptops and replaces components such as RAM, CPUs, and GPUs.",
+      "limitations": "Cannot perform soldering or board-level repairs."
+    },
+    "toolsAndTechnologies": ["Git", "GitHub", "FastAPI", "Streamlit", "Upstash Redis", "Cloudflare Turnstile", "Vercel"]
+  },
+  "projects": [
+    {
+      "name": "Vision-Based Student Attention Analysis System",
+      "status": "Completed (Group Capstone Project)",
+      "description": "Computer vision-based system designed to analyze student attention in classroom recordings and provide teachers with insights.",
+      "individualContribution": "Primary contribution was integrating the LLM layer using a locally running Qwen model (~3.5B parameters). Other teammates handled the computer vision and attention-analysis components; Mrigendra did not build the entire system alone.",
+      "github": "https://github.com/MrigendraMB/Student-Attention-Analysis"
+    },
+    {
+      "name": "Nepal Labour Law RAG System",
+      "status": "In Progress (approximately halfway complete — NOT finished)",
+      "description": "A Retrieval-Augmented Generation application focused on answering questions about Nepalese labour law using legal documents.",
+      "intendedArchitecture": ["FastAPI", "Streamlit", "PDF document ingestion", "BM25 retrieval", "Vector retrieval", "Reranking", "RAG evaluation"],
+      "github": "https://github.com/MrigendraMB/RAG_System"
+    },
+    {
+      "name": "Personal Portfolio Website",
+      "status": "Active / Current Upgrade",
+      "description": "Interactive personal portfolio built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, Recharts, and a secure Gemini + Upstash Redis AI representative.",
+      "github": "https://github.com/MrigendraMB/mrigendra-portfolio-compass",
+      "liveUrl": "https://portfoliowebsite-two-opal.vercel.app/"
+    },
+    {
+      "name": "Tableau Data Visualizations",
+      "status": "Published on Tableau Public",
+      "description": "Dashboards and charts created with Tableau at a decent/intermediate level.",
+      "profileUrl": "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes"
+    }
+  ],
+  "strengthsAndSoftSkills": [
+    "Fast learner",
+    "Curious and analytical",
+    "Good interpersonal and teamwork skills",
+    "Helpful and collaborative",
+    "Adaptable",
+    "Ambitious",
+    "Punctual",
+    "Believes successful software development depends on communication, teamwork, and collaboration as much as technical proficiency."
+  ],
+  "interestsOutsideTech": [
+    "Playing acoustic guitar",
+    "Listening to music",
+    "Hiking occasionally",
+    "Following smartphones, laptops, GPUs, and technology launches"
+  ],
+  "languages": [
+    "English",
+    "Nepali",
+    "Hindi",
+    "Understands Newari (does not communicate/speak in it)"
+  ],
+  "contact": {
+    "email": "mrigendra.baidhya@gmail.com",
+    "github": "https://github.com/MrigendraMB",
+    "linkedin": "https://www.linkedin.com/in/mrigendra-man-baidhya/",
+    "portfolio": "https://portfoliowebsite-two-opal.vercel.app/",
+    "tableau": "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes"
+  }
+}

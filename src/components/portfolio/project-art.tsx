@@ -1,4 +1,4 @@
-// Original schematic illustrations: no stock imagery or invented product screenshots.
+// Original schematic illustrations for portfolio projects.
 export function ProjectArt({ kind }: { kind: string }) {
   return (
     <div className="project-art" aria-hidden="true">
@@ -19,31 +19,51 @@ export function ProjectArt({ kind }: { kind: string }) {
           <circle className="art-fill" cx="134" cy="53" r="2.5" />
           <circle className="art-fill" cx="165" cy="55" r="2.5" />
           <circle className="art-fill" cx="153" cy="72" r="2.5" />
-          <text x="218" y="36">
-            FACE DETECTED
+          <text x="214" y="36">
+            QWEN ~3.5B
           </text>
-          <text x="218" y="51">
-            LANDMARKS: 468
+          <text x="214" y="51">
+            GROUP CAPSTONE
           </text>
           <text x="12" y="128">
-            VISION / 01
+            COMPLETED / 01
           </text>
         </svg>
-      ) : kind === "attendance" ? (
+      ) : kind === "rag" ? (
         <svg viewBox="0 0 300 140">
-          <rect className="art-line" x="35" y="15" width="230" height="112" rx="5" />
-          <path className="art-line" d="M35 37H265M153 37V127" />
-          <circle className="art-fill" cx="47" cy="26" r="2" />
-          <circle className="art-muted" cx="55" cy="26" r="2" />
-          <rect className="art-accent" x="54" y="51" width="77" height="60" rx="3" />
-          <circle className="art-line" cx="93" cy="72" r="12" />
-          <path
-            className="art-line"
-            d="M73 101Q77 85 93 85Q109 85 113 101M172 55H244M172 68H218M172 86H236M172 99H218"
-          />
-          <path className="art-accent" d="M226 111L231 116L241 106" />
-          <text x="172" y="119">
-            VERIFIED
+          <rect className="art-line" x="22" y="26" width="54" height="82" rx="4" />
+          <path className="art-line" d="M32 45H66M32 58H62M32 71H66M32 84H56" />
+          <path className="art-accent" d="M76 67H114" />
+          <rect className="art-accent" x="114" y="32" width="70" height="30" rx="4" />
+          <rect className="art-line" x="114" y="76" width="70" height="30" rx="4" />
+          <text x="125" y="50">
+            BM25 + VEC
+          </text>
+          <text x="128" y="94">
+            RERANKER
+          </text>
+          <path className="art-accent" d="M184 67H222" />
+          <rect className="art-line" x="222" y="42" width="56" height="50" rx="4" />
+          <text x="233" y="70">
+            ANSWER
+          </text>
+          <text x="12" y="128">
+            IN PROGRESS / 02
+          </text>
+        </svg>
+      ) : kind === "portfolio" ? (
+        <svg viewBox="0 0 300 140">
+          <rect className="art-line" x="28" y="20" width="244" height="96" rx="5" />
+          <path className="art-line" d="M28 40H272M145 40V116" />
+          <circle className="art-fill" cx="40" cy="30" r="2.5" />
+          <circle className="art-muted" cx="49" cy="30" r="2.5" />
+          <rect className="art-accent" x="160" y="52" width="96" height="50" rx="4" />
+          <path className="art-line" d="M44 56H122M44 70H110M44 88H126" />
+          <text x="172" y="80">
+            GEMINI + REDIS
+          </text>
+          <text x="12" y="132">
+            ACTIVE / 03
           </text>
         </svg>
       ) : (
@@ -53,29 +73,16 @@ export function ProjectArt({ kind }: { kind: string }) {
             d="M36 15V113H273M36 38H273M36 63H273M36 88H273"
             opacity=".4"
           />
-          <path
-            className="art-accent"
-            d="M45 101L73 83L97 89L124 64L151 70L174 42L197 51L228 26L259 18"
-          />
-          <path
-            className="art-line"
-            d="M45 103L73 90L97 76L124 72L151 56L174 52L197 37L228 30L259 17"
-            strokeDasharray="3 5"
-          />
-          {[45, 73, 97, 124, 151, 174, 197, 228, 259].map((x, i) => (
-            <circle
-              key={x}
-              className="art-fill"
-              cx={x}
-              cy={[101, 83, 89, 64, 70, 42, 51, 26, 18][i]}
-              r="2.5"
-            />
-          ))}
+          <rect className="art-line" x="58" y="76" width="26" height="37" rx="2" />
+          <rect className="art-line" x="104" y="54" width="26" height="59" rx="2" />
+          <rect className="art-accent" x="150" y="34" width="26" height="79" rx="2" />
+          <rect className="art-line" x="196" y="64" width="26" height="49" rx="2" />
+          <circle className="art-fill" cx="163" cy="34" r="3" />
           <text x="36" y="132">
-            TRAIN / EVALUATE / ITERATE
+            TABLEAU PUBLIC · DASHBOARDS
           </text>
-          <text x="240" y="132">
-            ML / 03
+          <text x="228" y="132">
+            VIZ / 04
           </text>
         </svg>
       )}

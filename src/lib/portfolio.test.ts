@@ -1,21 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { getFallbackAnswer, profile, projects } from "./portfolio";
+import {
+  getFallbackAnswer,
+  profile,
+  projects,
+  skillCategories,
+  tableauWorkbooks,
+} from "./portfolio";
+
 describe("Portfolio facts", () => {
-  it("uses the supplied email address", () =>
-    expect(profile.email).toBe("mrigendra.baidhya@gmail.com"));
-  it("uses the supplied LinkedIn URL", () =>
-    expect(profile.linkedin).toBe("https://www.linkedin.com/in/mrigendra-man-baidhya/"));
-  it("omits the personal website link", () => expect("website" in profile).toBe(false));
-  it("keeps the CV as a placeholder until supplied", () => expect(profile.cvAvailable).toBe(false));
-  it("lists all three core projects", () => expect(projects).toHaveLength(3));
-  it("grounds capstone answers in the supplied stack", () => {
-    const answer = getFallbackAnswer("What did he build for his capstone?");
-    expect(answer.text).toContain("Qwen 2.5 1.5B");
-    expect(answer.sources).toContain("Project 01");
+  it("uses accurate identity, education, and contact links", () => {
+    expect(profile.email).toBe("mrigendra.baidhya@gmail.com");
+    expect(profile.linkedin).toBe("https://www.linkedin.com/in/mrigendra-man-baidhya/");
+    expect(profile.github).toBe("https://github.com/MrigendraMB");
+    expect(profile.tableauProfile).toBe(
+      "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
+    );
+    expect(profile.location).toBe("Kathmandu, Nepal");
+    expect(profile.availability.industrialTraining).toContain("January - August 2027");
+    expect(profile.education.industrialTraining).toContain("Jan - Aug 2027");
   });
-  it("answers job readiness questions without intern wording", () => {
-    const answer = getFallbackAnswer("Is he ready for Python/ML job roles?");
-    expect(answer.text.toLowerCase()).toContain("roles");
-    expect(answer.text.toLowerCase()).not.toContain("intern");
+
+  it("keeps the CV as a placeholder until supplied", () => {
+    expect(profile.cvAvailable).toBe(false);
+  });
+
+  it("represents all four projects with accurate status and group attribution", () => {
+    expect(projects).toHaveLength(4);
+    const capstone = projects.find((p) => p.id === "attention");
+    const rag = projects.find((p) => p.id === "rag");
+    expect(capstone?.status).toBe("completed");
+    expect(capstone?.contribution).toContain("Qwen");
+    expect(capstone?.contribution.toLowerCase()).toContain("group");
+    expect(rag?.status).toBe("in-progress");
+    expect(rag?.statusLabel).toContain("~50%");
+  });
+
+  it("includes Tableau in Data Visualization skills and verified workbooks", () => {
+    const viz = skillCategories.find((c) => c.id === "dataviz");
+    expect(viz?.items.some((i) => i.name === "Tableau")).toBe(true);
+    expect(tableauWorkbooks).toHaveLength(3);
+  });
+
+  it("grounds fallback answers accurately without claiming solo capstone or finished RAG", () => {
+    const capstoneAnswer = getFallbackAnswer("Tell me about his capstone");
+    expect(capstoneAnswer.text).toContain("group capstone");
+    expect(capstoneAnswer.text).toContain("3.5B");
+
+    const ragAnswer = getFallbackAnswer("What is the Nepal Labour Law RAG System?");
+    expect(ragAnswer.text.toLowerCase()).toContain("in progress");
   });
 });

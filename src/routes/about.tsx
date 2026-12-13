@@ -1,7 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
+import {
+  ArrowUpRight,
+  Cpu,
+  GraduationCap,
+  Heart,
+  Languages,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PortfolioLayout, SocialLinks, CVButton } from "@/components/portfolio/layout";
+import { profile, skillCategories } from "@/lib/portfolio";
+
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
@@ -9,12 +19,12 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Mrigendra is a final-year BSc (Hons) Computer Science student specializing in AI at Taylor’s University (IIMS), based in Patan, Nepal.",
+          "BCS student at IIMS (Taylor's University) in Kathmandu, Nepal. Focused on full-stack development, AI engineering, and Tableau data visualization.",
       },
       { property: "og:title", content: "About - Mrigendra Man Baidhya" },
       {
         property: "og:description",
-        content: "A hands-on AI-specialized computer science student in Nepal.",
+        content: "Education, honest technical skills, hardware background, and career direction.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -22,6 +32,7 @@ export const Route = createFileRoute("/about")({
   }),
   component: About,
 });
+
 function About() {
   return (
     <PortfolioLayout>
@@ -30,9 +41,9 @@ function About() {
           <span className="text-primary">02 /</span> ABOUT ME
         </div>
         <h1>
-          Building practical
+          Background, skills &amp;
           <br />
-          software<span className="brand-dot">.</span>
+          direction<span className="brand-dot">.</span>
         </h1>
       </div>
       <div className="about-grid">
@@ -40,52 +51,88 @@ function About() {
           <div className="portrait-frame">
             <img src="/images/mrigendra-portrait.png" alt="Mrigendra Man Baidhya" />
             <span className="portrait-caption">
-              <MapPin className="size-3" />
-              Patan, Nepal
+              <MapPin className="size-3 text-primary" />
+              {profile.location}
             </span>
           </div>
           <SocialLinks />
-        </div>
-        <div className="space-y-6">
-          <p className="text-sm leading-8 text-muted-foreground">
-            I’m Mrigendra, a final-year BSc (Hons) Computer Science student specializing in
-            Artificial Intelligence at Taylor’s University (IIMS). I enjoy taking an idea from a
-            Python script to something people can actually use.
-          </p>
-          <p className="text-sm leading-8 text-muted-foreground">
-            My work explores computer vision, machine learning, and practical web applications. I’m
-            comfortable building in Python and Linux, running local models, and learning by shipping
-            working code.
-          </p>
-          <div className="contact-row">
-            <GraduationCap className="text-primary size-5" />
-            <div>
-              BSc (Hons) Computer Science
-              <p className="text-xs text-muted-foreground mt-2">
-                AI Specialization · Taylor’s University (IIMS)
-              </p>
+          <div className="about-side-card">
+            <div className="eyebrow mb-3">
+              <Languages className="size-3.5 text-primary" />
+              LANGUAGES
             </div>
-          </div>
-          <div>
-            <p className="eyebrow">TOOLS I WORK WITH</p>
-            <div className="stack-tags">
-              {[
-                "Python",
-                "Linux",
-                "OpenCV",
-                "MediaPipe",
-                "scikit-learn",
-                "Streamlit",
-                "SQL",
-                "Git",
-              ].map((skill) => (
-                <span key={skill} className="stack-tag">
-                  {skill}
-                </span>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              {profile.languages.map((lang) => (
+                <div key={lang.name} className="flex justify-between gap-4">
+                  <span className="text-foreground">{lang.name}</span>
+                  <span>{lang.level}</span>
+                </div>
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="about-side-card">
+            <div className="eyebrow mb-3">
+              <Heart className="size-3.5 text-primary" />
+              OUTSIDE TECH
+            </div>
+            <ul className="space-y-2 text-xs text-muted-foreground">
+              {profile.personalInterests.map((item) => (
+                <li key={item}>· {item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="space-y-6">
+          <p className="text-sm leading-8 text-muted-foreground">
+            {profile.intro} My career focus is becoming a{" "}
+            <span className="text-foreground font-medium">{profile.role}</span>. While I am
+            especially interested in AI/ML engineering, dedicated AI roles are relatively scarce in
+            the Nepal job market, so I am actively strengthening my full-stack and general software
+            development skills alongside AI work.
+          </p>
+          <p className="text-sm leading-8 text-muted-foreground">
+            I believe strong software engineering depends on communication, teamwork, and
+            collaboration as much as technical ability. I learn quickly, stay analytical under new
+            problems, and enjoy helping teammates move work forward.
+          </p>
+          <div className="contact-row">
+            <GraduationCap className="text-primary size-5 shrink-0" />
+            <div>
+              <div className="font-medium text-foreground">{profile.education.degree}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {profile.education.institution} · {profile.education.academicStatus}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {profile.education.industrialTraining} · Expected graduation:{" "}
+                {profile.education.expectedGraduation}
+              </p>
+            </div>
+          </div>
+          <div className="contact-row">
+            <ShieldCheck className="text-primary size-5 shrink-0" />
+            <div>
+              <div className="font-medium text-foreground">Experience &amp; Transparency</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                I do not have formal professional employment, freelance contracts, or prior
+                internships yet. Everything in my portfolio reflects academic coursework,
+                self-directed projects, and hands-on learning.
+              </p>
+            </div>
+          </div>
+          <div className="contact-row">
+            <Cpu className="text-primary size-5 shrink-0" />
+            <div>
+              <div className="font-medium text-foreground">Personal Strengths</div>
+              <div className="stack-tags mt-2">
+                {profile.strengths.map((strength) => (
+                  <span key={strength} className="stack-tag">
+                    {strength}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3 pt-2">
             <Button asChild>
               <Link to="/contact">
                 Let’s talk
@@ -96,6 +143,39 @@ function About() {
           </div>
         </div>
       </div>
+
+      <section className="skills-section" aria-label="Categorized skills">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">
+              <span className="text-primary">03 /</span> HONEST SKILL PROFILE
+            </div>
+            <h2 className="section-title">Skills &amp; current proficiency.</h2>
+            <p className="viz-subtitle">
+              No inflated percentages. I can read and understand code reasonably well, and I am
+              continuing to build independent full-application fluency across these areas.
+            </p>
+          </div>
+        </div>
+        <div className="skills-grid">
+          {skillCategories.map((category) => (
+            <article key={category.id} className="viz-card">
+              <p className="project-category">{category.title.toUpperCase()}</p>
+              <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                {category.honestyNote}
+              </p>
+              <div className="skill-item-list">
+                {category.items.map((item) => (
+                  <div key={item.name} className="skill-item-row">
+                    <span className="text-xs text-foreground">{item.name}</span>
+                    <span className="stack-tag">{item.context}</span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </PortfolioLayout>
   );
 }

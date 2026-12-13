@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,20 +8,37 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { projects, profile } from "@/lib/portfolio";
+import { projects, type PortfolioProject, type ProjectStatus } from "@/lib/portfolio";
 import { ProjectArt } from "./project-art";
+
+const statusStyle: Record<ProjectStatus, string> = {
+  completed: "status-badge status-completed",
+  "in-progress": "status-badge status-progress",
+  active: "status-badge status-active",
+  published: "status-badge status-published",
+};
+
 export function ProjectCards() {
-  const [selected, setSelected] = useState<(typeof projects)[number] | null>(null);
+  const [selected, setSelected] = useState<PortfolioProject | null>(null);
   return (
     <>
       <div className="project-grid">
         {projects.map((project) => (
-          <article className="project-card" key={project.id}>
+          <article
+            className={`project-card ${project.status === "in-progress" ? "project-card-progress" : ""}`}
+            key={project.id}
+          >
             <ProjectArt kind={project.id} />
             <div className="project-body">
-              <div className="project-category">{project.category}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="project-category">{project.category}</span>
+                <span className={statusStyle[project.status]}>{project.statusLabel}</span>
+              </div>
               <h3>{project.title}</h3>
               <p>{project.description}</p>
+              <div className="project-contribution">
+                <span className="contribution-label">My contribution:</span> {project.contribution}
+              </div>
               <div className="stack-tags">
                 {project.stack.map((item) => (
                   <span className="stack-tag" key={item}>
@@ -31,15 +48,33 @@ export function ProjectCards() {
               </div>
               <div className="project-bottom">
                 <span>PROJECT / {project.number}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`View ${project.name}`}
-                  onClick={() => setSelected(project)}
-                >
-                  View project
-                  <ArrowUpRight />
-                </Button>
+                <div className="flex items-center gap-2">
+                  {project.githubUrl && (
+                    <Button variant="ghost" size="sm" asChild>
+                      <a href={project.githubUrl} target="_blank" rel="noreferrer">
+                        <Github className="size-3.5" />
+                        Repo
+                      </a>
+                    </Button>
+                  )}
+                  {project.liveUrl && (
+                    <Button variant="ghost" size="sm" asChild>
+                      <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                        <ExternalLink className="size-3.5" />
+                        Live
+                      </a>
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`View ${project.name}`}
+                    onClick={() => setSelected(project)}
+                  >
+                    Details
+                    <ArrowUpRight />
+                  </Button>
+                </div>
               </div>
             </div>
           </article>
@@ -55,12 +90,19 @@ export function ProjectCards() {
           {selected && (
             <>
               <DialogHeader>
-                <p className="project-category">{selected.category}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="project-category">{selected.category}</p>
+                  <span className={statusStyle[selected.status]}>{selected.statusLabel}</span>
+                </div>
                 <DialogTitle className="pt-3 leading-relaxed">{selected.name}</DialogTitle>
                 <DialogDescription className="pt-3 leading-relaxed">
                   {selected.detail}
                 </DialogDescription>
               </DialogHeader>
+              <div className="project-contribution">
+                <span className="contribution-label">Individual contribution:</span>{" "}
+                {selected.contribution}
+              </div>
               <div className="stack-tags">
                 {selected.stack.map((item) => (
                   <span key={item} className="stack-tag">
@@ -68,13 +110,26 @@ export function ProjectCards() {
                   </span>
                 ))}
               </div>
-              <Button asChild variant="outline">
-                <a href={profile.github} target="_blank" rel="noreferrer">
-                  <Github />
-                  GitHub profile
-                  <ArrowUpRight />
-                </a>
-              </Button>
+              <div className="flex flex-wrap gap-3 pt-2">
+                {selected.githubUrl && (
+                  <Button asChild variant="outline">
+                    <a href={selected.githubUrl} target="_blank" rel="noreferrer">
+                      <Github />
+                      GitHub repository
+                      <ArrowUpRight />
+                    </a>
+                  </Button>
+                )}
+                {selected.liveUrl && (
+                  <Button asChild variant="outline">
+                    <a href={selected.liveUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink />
+                      Open external link
+                      <ArrowUpRight />
+                    </a>
+                  </Button>
+                )}
+              </div>
             </>
           )}
         </DialogContent>

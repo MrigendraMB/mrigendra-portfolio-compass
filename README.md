@@ -1,24 +1,37 @@
-# Mrigendra Portfolio Compass
+# Mrigendra Man Baidhya — Personal Portfolio & AI Representative
 
-Implement exactly the screenshot and nothing else
+Built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, and Recharts.
 
-This project was built with [Lovable](https://lovable.dev).
+## Features
 
-## Build with Lovable
+- **Accurate Portfolio Pages** (`/`, `/projects`, `/about`, `/contact`): Covers education (BCS at IIMS, Taylor's University), honest technical & hardware skills, group vs. solo project contributions, and career availability (internships, full-time, remote).
+- **Tableau & Data Visualizations**: Dedicated Tableau Public showcase linking to verified published workbooks plus Recharts charts grounded in verified portfolio metrics and academic milestones.
+- **Server-Side Gemini AI Assistant** (`/api/chat`):
+  - Private verified profile context (`src/data/profile.json`) guarded by `@tanstack/react-start/server-only`.
+  - Streaming SSE replies via Google Gemini REST API (`gemini-2.5-flash` by default).
+  - Multi-turn session memory in Upstash Redis with rolling conversation summaries (preserving recruiter company/role context across turns) and 30-minute inactivity expiry.
+  - HMAC-signed `HttpOnly` session ownership cookies preventing cross-visitor session access.
+  - Atomic Redis rate limiting (`1 req/sec` per IP + configurable daily limits, defaulting to `50` global requests/day and `40` per IP/day; note that rolling conversation summarization issues an additional Gemini call whenever older turns are compacted), Cloudflare Turnstile bot verification, Zod request validation, explicit same-origin CSRF checks, and prompt-injection safeguards.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4eea9db6-7847-43b9-bfd4-aa02c5852ba8).
+## Local Development
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+1. Install dependencies:
+   ```sh
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and fill in your keys:
+   - `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/) (free tier, no card required).
+   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from [Upstash Console](https://console.upstash.com/) (free tier, no card required). Without these locally, dev mode uses an in-memory store; production strictly requires Upstash Redis.
+   - `VITE_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` from [Cloudflare Turnstile](https://dash.cloudflare.com/) (free tier, no card required).
+   - `SESSION_SECRET`: a random 32+ character string (`openssl rand -hex 32`).
+3. Start the dev server:
+   ```sh
+   npm run dev
+   ```
 
-## Development
+## Deployment (Vercel)
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+1. Import this repository in [Vercel](https://vercel.com/).
+2. Vercel auto-detects `vercel.json` (`"framework": "tanstack-start"`) and sets `VERCEL=1`, which switches Nitro in `vite.config.ts` to the `vercel` preset while keeping Lovable sandbox compatibility intact.
+3. Add all environment variables from `.env.example` in **Project Settings → Environment Variables** (`GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SESSION_SECRET`, `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`).
+4. Never prefix private secrets (`GEMINI_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `TURNSTILE_SECRET_KEY`, `SESSION_SECRET`) with `VITE_`.

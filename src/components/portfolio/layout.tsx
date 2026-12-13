@@ -94,15 +94,15 @@ export function AskButton({ compact = false }: { compact?: boolean }) {
     <>
       <Button size={compact ? "default" : "lg"} onClick={ask}>
         <MessageSquare />
-        {compact ? "Q&A" : "Quick Q&A"}
+        {compact ? "Chat" : "Chat with Assistant"}
         {!compact && <ArrowUpRight />}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="p-0 overflow-hidden">
           <DialogHeader className="sr-only">
-            <DialogTitle>Ask about Mrigendra</DialogTitle>
+            <DialogTitle>Chat with Mrigendra&apos;s Assistant</DialogTitle>
             <DialogDescription>
-              Quick portfolio Q&A with temporary session history
+              AI portfolio assistant representing Mrigendra Man Baidhya
             </DialogDescription>
           </DialogHeader>
           <Assistant focusOnMount />
@@ -140,7 +140,8 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
         <span>© 2026 Mrigendra Man Baidhya</span>
         <span className="flex items-center gap-2">
           <span className="status-dot" />
-          Based in Patan, Nepal <span className="text-border">/</span> Open to opportunities
+          Based in {profile.location} <span className="text-border">/</span> Internships, Full-Time
+          &amp; Remote
         </span>
         <a
           href={profile.github}
@@ -148,7 +149,7 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
           rel="noreferrer"
           className="flex items-center gap-1"
         >
-          GitHub / mrigendramb
+          GitHub / MrigendraMB
           <ArrowUpRight className="size-3" />
         </a>
       </footer>
