@@ -185,13 +185,19 @@
   --success: oklch(0.76 0.13 153);
   --portrait: oklch(0.92 0 0);
 }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
 body {
   font-family: var(--font-sans);
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-html {
-  scroll-behavior: smooth;
+img,
+svg {
+  max-width: 100%;
 }
 ::selection {
   background: var(--primary);
@@ -249,6 +255,14 @@ html {
   gap: 68px;
   padding-block: 68px 52px;
   align-items: center;
+}
+.hero-grid > *,
+.about-grid > *,
+.contact-grid > *,
+.viz-grid > *,
+.project-grid > *,
+.skills-grid > * {
+  min-width: 0;
 }
 .eyebrow {
   font: 10px var(--font-mono);
@@ -343,19 +357,6 @@ html {
   overflow: hidden;
   isolation: isolate;
 }
-.portrait-frame::before {
-  content: "";
-  position: absolute;
-  width: 260px;
-  max-width: 85%;
-  aspect-ratio: 1;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--card);
-  z-index: -1;
-}
 .portrait-frame img {
   width: 100%;
   height: 100%;
@@ -432,8 +433,12 @@ html {
 .chat-prompt {
   justify-content: space-between;
   width: 100%;
-  height: 29px;
-  font-size: 10px;
+  min-height: 31px;
+  height: auto;
+  padding-block: 6px;
+  font-size: 11px;
+  white-space: normal;
+  text-align: left;
   background: var(--background);
 }
 .chat-composer {
@@ -466,8 +471,10 @@ html {
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
+  gap: 14px;
   padding-top: 37px;
   margin-bottom: 26px;
   border-top: 1px solid var(--border);
@@ -484,7 +491,7 @@ html {
 }
 .project-card {
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--card);
   transition: border-color 180ms;
@@ -503,11 +510,20 @@ html {
   flex-direction: column;
   flex: 1;
 }
+.project-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
 .status-badge {
   font: 9px var(--font-mono);
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid var(--border);
   color: var(--muted-foreground);
   background: var(--secondary);
@@ -556,9 +572,11 @@ html {
 }
 .viz-card {
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--card);
   padding: 22px;
+  min-width: 0;
+  overflow: hidden;
 }
 .viz-card-head {
   display: flex;
@@ -587,12 +605,13 @@ html {
 .workbook-item,
 .timeline-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 5px;
   background: var(--background);
   transition: border-color 150ms;
 }
@@ -825,57 +844,74 @@ html {
     gap: 18px;
   }
   .project-grid {
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
   .viz-grid,
   .skills-grid {
     grid-template-columns: 1fr;
   }
   .project-body {
-    padding: 16px;
+    padding: 18px;
   }
 }
 @media (max-width: 640px) {
   .site-shell {
-    padding-inline: 20px;
+    padding-inline: 16px;
   }
   .site-header {
-    height: 78px;
+    height: auto;
+    min-height: 68px;
+    padding-block: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .brand {
     font-size: 17px;
   }
   .nav-links {
-    gap: 17px;
+    gap: 14px;
     order: 3;
     width: 100%;
     justify-content: center;
-    padding-bottom: 12px;
-    font-size: 11px;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+    font-size: 12px;
   }
   .nav-links a[data-active="true"]::after {
     bottom: -6px;
   }
   .hero-grid {
     grid-template-columns: 1fr;
-    padding-top: 38px;
-    gap: 35px;
+    padding-top: 28px;
+    gap: 28px;
   }
   .hero-name {
-    font-size: 46px;
+    font-size: clamp(32px, 10vw, 46px);
   }
   .hero-role {
-    font-size: 23px;
+    font-size: clamp(18px, 5vw, 22px);
   }
   .hero-greeting {
-    margin-top: 24px;
+    margin-top: 20px;
   }
   .hero-description {
     font-size: 13px;
   }
+  .stats-strip {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 28px;
+    padding-top: 18px;
+  }
+  .stat + .stat {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: 14px;
+  }
   .portrait-frame {
-    height: 290px;
+    height: 250px;
   }
   .project-grid,
   .viz-grid,
@@ -883,23 +919,29 @@ html {
   .about-grid,
   .contact-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
   }
-  .project-art {
-    height: 190px;
+  .project-body,
+  .viz-card {
+    padding: 16px;
   }
-  .project-body {
-    padding: 23px;
+  .project-bottom {
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .section-title {
-    font-size: 25px;
+    font-size: 24px;
+  }
+  .page-intro {
+    padding-block: 36px 28px;
   }
   .page-intro h1 {
-    font-size: 36px;
+    font-size: clamp(28px, 8.5vw, 36px);
   }
   .bottom-band {
-    align-items: start;
-    gap: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
   }
   .bottom-band h2 {
     font-size: 20px;

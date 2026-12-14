@@ -92,10 +92,8 @@ function Index() {
       <section>
         <div className="section-head">
           <div>
-            <div className="eyebrow">
-              <span className="text-primary">01 /</span> SELECTED WORK
-            </div>
-            <h2 className="section-title">Selected projects.</h2>
+            <div className="eyebrow">PROJECTS</div>
+            <h2 className="section-title">Projects</h2>
           </div>
           <Button asChild variant="ghost" size="sm">
             <Link to="/projects">

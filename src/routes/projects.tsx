@@ -42,9 +42,7 @@ function Projects() {
   return (
     <PortfolioLayout>
       <div className="page-intro">
-        <div className="eyebrow">
-          <span className="text-primary">01 /</span> PROJECTS &amp; VISUALIZATIONS
-        </div>
+        <div className="eyebrow">PROJECTS</div>
         <h1>
           Projects &amp;
           <br />

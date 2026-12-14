@@ -5,6 +5,7 @@ import { Assistant, generateSecureUuidV4 } from "@/components/portfolio/assistan
 import { CVButton } from "@/components/portfolio/layout";
 import { ProjectCards } from "@/components/portfolio/projects";
 import { TableauShowcase } from "@/components/portfolio/visualizations";
+import { ContactForm } from "@/routes/contact";
 
 function createSseResponse(chunks: string[]) {
   const encoder = new TextEncoder();
@@ -309,5 +310,46 @@ describe("Portfolio UI interactions", () => {
     expect(screen.getByText("IDV_P")).toBeInTheDocument();
     expect(screen.getByText("Indv_mrigendra")).toBeInTheDocument();
     expect(screen.getByText("DV_GroupAssignment")).toBeInTheDocument();
+  });
+
+  it("handles ContactForm submission to Formspree with error and success states", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ errors: [{ message: "Formspree validation failed." }] }), {
+          status: 422,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+    render(<ContactForm />);
+
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Recruiter" } });
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "recruiter@company.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "Hello, we are hiring for a junior full-stack role." },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Send message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Formspree validation failed.");
+    });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Send message/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent(/Your message has been sent\./i);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://formspree.io/f/xpprrwvz");
   });
 });

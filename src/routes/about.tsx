@@ -45,9 +45,7 @@ function About() {
   return (
     <PortfolioLayout>
       <div className="page-intro">
-        <div className="eyebrow">
-          <span className="text-primary">02 /</span> ABOUT ME
-        </div>
+        <div className="eyebrow">ABOUT</div>
         <h1>
           Background, skills &amp;
           <br />
@@ -155,9 +153,7 @@ function About() {
       <section className="skills-section" aria-label="Categorized skills">
         <div className="section-head">
           <div>
-            <div className="eyebrow">
-              <span className="text-primary">03 /</span> HONEST SKILL PROFILE
-            </div>
+            <div className="eyebrow">SKILLS</div>
             <h2 className="section-title">Skills &amp; current proficiency.</h2>
             <p className="viz-subtitle">
               No inflated percentages. I can read and understand code reasonably well, and I am

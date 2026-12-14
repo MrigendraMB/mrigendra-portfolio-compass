@@ -28,10 +28,8 @@ export function TableauShowcase() {
     <section className="viz-section" aria-label="Tableau data visualizations">
       <div className="section-head">
         <div>
-          <div className="eyebrow">
-            <span className="text-primary">02 /</span> DATA VISUALIZATION &amp; TABLEAU
-          </div>
-          <h2 className="section-title">Visualizing data with clarity.</h2>
+          <div className="eyebrow">TABLEAU &amp; DATA VISUALIZATION</div>
+          <h2 className="section-title">Tableau &amp; Data Visualization</h2>
           <p className="viz-subtitle">
             Decent/intermediate Tableau skills focused on dashboard creation, charts and graphs, and
             communicating insights clearly. Below are my verified public workbooks on Tableau
@@ -151,10 +149,10 @@ export function PortfolioOverviewCharts() {
             <YAxis
               type="category"
               dataKey="status"
-              width={132}
+              width={114}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
             />
             <ChartTooltip content={<ChartTooltipContent />} />
             <Bar dataKey="count" fill="var(--color-count)" radius={[0, 4, 4, 0]} maxBarSize={26} />

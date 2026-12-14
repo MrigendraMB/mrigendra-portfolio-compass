@@ -9,7 +9,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { projects, type PortfolioProject, type ProjectStatus } from "@/lib/portfolio";
-import { ProjectArt } from "./project-art";
 
 const statusStyle: Record<ProjectStatus, string> = {
   completed: "status-badge status-completed",
@@ -28,10 +27,11 @@ export function ProjectCards() {
             className={`project-card ${project.status === "in-progress" ? "project-card-progress" : ""}`}
             key={project.id}
           >
-            <ProjectArt kind={project.id} />
             <div className="project-body">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="project-category">{project.category}</span>
+              <div className="project-card-head">
+                <span className="project-category">
+                  {project.number} · {project.category}
+                </span>
                 <span className={statusStyle[project.status]}>{project.statusLabel}</span>
               </div>
               <h3>{project.title}</h3>

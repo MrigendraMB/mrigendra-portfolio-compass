@@ -13,6 +13,9 @@ Built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, 
   - HMAC-signed `HttpOnly` session ownership cookies preventing cross-visitor session access.
   - Atomic Redis rate limiting (`1 req/sec` per IP with progressive burst cooldowns + configurable daily limits, defaulting to `200` global requests/day and `150` per IP/session/day; note that rolling conversation summarization issues an additional Gemini call whenever older turns are compacted, so adjust `CHAT_DAILY_GLOBAL_LIMIT` based on your Gemini API quota), Cloudflare Turnstile bot verification, Zod request validation, explicit same-origin CSRF checks, and prompt-injection safeguards.
 
+- **Contact Form via Formspree**:
+  - Direct AJAX submission to Formspree with client validation, `_gotcha` honeypot spam protection, and clear loading, success, and error states.
+
 ## Local Development
 
 1. Install dependencies:
