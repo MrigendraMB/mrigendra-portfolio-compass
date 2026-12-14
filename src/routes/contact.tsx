@@ -22,8 +22,16 @@ export const Route = createFileRoute("/contact")({
         content: "Open to internships, full-time roles, and remote opportunities.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.mrigendramb.com.np/contact" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Contact - Mrigendra Man Baidhya" },
+      {
+        name: "twitter:description",
+        content: "Open to internships, full-time roles, and remote opportunities.",
+      },
+      { name: "twitter:url", content: "https://www.mrigendramb.com.np/contact" },
     ],
+    links: [{ rel: "canonical", href: "https://www.mrigendramb.com.np/contact" }],
   }),
   component: Contact,
 });
@@ -84,7 +92,7 @@ function Contact() {
           </a>
           <a className="contact-row" href={profile.portfolioUrl} target="_blank" rel="noreferrer">
             <Globe className="size-5 text-primary" />
-            portfoliowebsite-two-opal.vercel.app
+            www.mrigendramb.com.np
             <ArrowUpRight className="ml-auto size-4" />
           </a>
           <div className="contact-row">

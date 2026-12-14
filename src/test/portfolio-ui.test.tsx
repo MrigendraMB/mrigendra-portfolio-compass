@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Assistant } from "@/components/portfolio/assistant";
+import { Assistant, generateSecureUuidV4 } from "@/components/portfolio/assistant";
 import { CVButton } from "@/components/portfolio/layout";
 import { ProjectCards } from "@/components/portfolio/projects";
 import { TableauShowcase } from "@/components/portfolio/visualizations";
@@ -26,11 +27,14 @@ function createSseResponse(chunks: string[]) {
 
 describe("Portfolio UI interactions", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    delete window.turnstile;
     window.sessionStorage.clear();
   });
 
   it("streams responses from /api/chat, preserves sessionId, and resets cleanly", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input.toString();
       const method = init?.method ?? "GET";
@@ -80,6 +84,7 @@ describe("Portfolio UI interactions", () => {
   });
 
   it("recovers cleanly from API errors without getting stuck in loading state", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
     vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
       if ((init?.method ?? "GET") === "GET") {
         return new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: false }), {
@@ -104,6 +109,185 @@ describe("Portfolio UI interactions", () => {
     const textarea = screen.getByLabelText("Ask a question about Mrigendra");
     fireEvent.change(textarea, { target: { value: "Follow up question" } });
     expect(screen.getByRole("button", { name: "Send question" })).not.toBeDisabled();
+  });
+
+  it("issues fresh single-use Turnstile tokens across consecutive messages under StrictMode without manual challenges", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+
+    let tokenSeq = 0;
+    let renderCount = 0;
+    let latestOpts: Parameters<NonNullable<typeof window.turnstile>["render"]>[1] | undefined;
+
+    const resetSpy = vi.fn();
+    const removeSpy = vi.fn();
+    const executeSpy = vi.fn(() => {
+      tokenSeq += 1;
+      const nextToken = `fresh-token-${tokenSeq}`;
+      queueMicrotask(() => latestOpts?.callback(nextToken));
+    });
+
+    window.turnstile = {
+      render: (_el, opts) => {
+        renderCount += 1;
+        latestOpts = opts;
+        return `widget-${renderCount}`;
+      },
+      execute: executeSpy,
+      reset: resetSpy,
+      remove: removeSpy,
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      if ((init?.method ?? "GET") === "GET") {
+        return new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      const parsed = JSON.parse(String(init?.body ?? "{}")) as { message?: string };
+      return createSseResponse([`Reply to: ${parsed.message}`]);
+    });
+
+    const { unmount } = render(
+      <StrictMode>
+        <Assistant />
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(latestOpts).toBeDefined());
+    expect(latestOpts?.appearance).toBe("interaction-only");
+    expect(latestOpts?.execution).toBe("execute");
+    // StrictMode's active guard prevents duplicate widget renders on mount.
+    expect(renderCount).toBe(1);
+
+    // Message 1: automatic token acquisition without manual checkbox interaction
+    fireEvent.click(screen.getByRole("button", { name: /Tell me about Mrigendra\./i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Reply to: Tell me about Mrigendra\./i)).toBeInTheDocument();
+    });
+
+    // Message 2: automatically resets and obtains a second distinct token
+    const textarea = screen.getByLabelText("Ask a question about Mrigendra");
+    fireEvent.change(textarea, { target: { value: "What are his Tableau dashboards?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Reply to: What are his Tableau dashboards\?/i)).toBeInTheDocument();
+    });
+
+    const postCalls = fetchMock.mock.calls.filter((c) => c[1]?.method === "POST");
+    expect(postCalls).toHaveLength(2);
+    const token1 = (
+      JSON.parse(String(postCalls[0]?.[1]?.body ?? "{}")) as { turnstileToken?: string }
+    ).turnstileToken;
+    const token2 = (
+      JSON.parse(String(postCalls[1]?.[1]?.body ?? "{}")) as { turnstileToken?: string }
+    ).turnstileToken;
+    expect(token1).toBe("fresh-token-1");
+    expect(token2).toBe("fresh-token-2");
+    expect(executeSpy).toHaveBeenCalledTimes(2);
+    expect(resetSpy).toHaveBeenCalled();
+    expect(
+      screen.queryByText(/Quick security check required before sending your message/i),
+    ).not.toBeInTheDocument();
+
+    unmount();
+    expect(removeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows interactive prompt only when required and handles Turnstile errors gracefully", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+    let latestOpts: Parameters<NonNullable<typeof window.turnstile>["render"]>[1] | undefined;
+
+    window.turnstile = {
+      render: (_el, opts) => {
+        latestOpts = opts;
+        return "widget-interactive";
+      },
+      execute: () => {
+        latestOpts?.["before-interactive-callback"]?.();
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      if ((init?.method ?? "GET") === "GET") {
+        return new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return createSseResponse(["Completed after interactive check."]);
+    });
+
+    render(<Assistant />);
+    await waitFor(() => expect(latestOpts).toBeDefined());
+
+    fireEvent.click(screen.getByRole("button", { name: /Tell me about Mrigendra\./i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Quick security check required before sending your message:/i),
+      ).toBeInTheDocument();
+    });
+
+    // Simulate Turnstile 110200 domain error
+    act(() => {
+      latestOpts?.["error-callback"]?.("110200");
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/110200.*localhost/i);
+    });
+    expect(fetchMock.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(0);
+  });
+
+  it("falls back to crypto.getRandomValues for UUID v4 when crypto.randomUUID is unavailable", () => {
+    const originalCrypto = globalThis.crypto;
+    const mockCrypto = {
+      getRandomValues: (arr: Uint8Array) => originalCrypto.getRandomValues(arr),
+    } as Crypto;
+
+    vi.stubGlobal("crypto", mockCrypto);
+    try {
+      const uuid = generateSecureUuidV4();
+      expect(uuid).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
+    } finally {
+      vi.stubGlobal("crypto", originalCrypto);
+    }
+  });
+
+  it("renders gracefully without crashing when neither randomUUID nor getRandomValues is available", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
+    const originalCrypto = globalThis.crypto;
+    vi.stubGlobal("crypto", {} as Crypto);
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: false }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    try {
+      render(<Assistant />);
+      expect(
+        screen.getByRole("heading", { name: /Ask Mrigendra's Assistant/i }),
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /Tell me about Mrigendra\./i }));
+      await waitFor(() => {
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          /Secure session generation is unavailable/i,
+        );
+      });
+      expect(fetchMock.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(0);
+    } finally {
+      vi.stubGlobal("crypto", originalCrypto);
+    }
   });
 
   it("opens CV dialog, renders all 4 project cards, and renders Tableau showcase", () => {

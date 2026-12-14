@@ -27,8 +27,16 @@ export const Route = createFileRoute("/about")({
         content: "Education, honest technical skills, hardware background, and career direction.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.mrigendramb.com.np/about" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "About - Mrigendra Man Baidhya" },
+      {
+        name: "twitter:description",
+        content: "Education, honest technical skills, hardware background, and career direction.",
+      },
+      { name: "twitter:url", content: "https://www.mrigendramb.com.np/about" },
     ],
+    links: [{ rel: "canonical", href: "https://www.mrigendramb.com.np/about" }],
   }),
   component: About,
 });

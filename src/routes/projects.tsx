@@ -21,8 +21,19 @@ export const Route = createFileRoute("/projects")({
         content: "Projects, honest status tracking, and Tableau Public dashboards.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.mrigendramb.com.np/projects" },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Projects & Data Visualization - Mrigendra Man Baidhya",
+      },
+      {
+        name: "twitter:description",
+        content: "Projects, honest status tracking, and Tableau Public dashboards.",
+      },
+      { name: "twitter:url", content: "https://www.mrigendramb.com.np/projects" },
     ],
+    links: [{ rel: "canonical", href: "https://www.mrigendramb.com.np/projects" }],
   }),
   component: Projects,
 });

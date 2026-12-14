@@ -12,6 +12,7 @@ describe("Portfolio facts", () => {
     expect(profile.email).toBe("mrigendra.baidhya@gmail.com");
     expect(profile.linkedin).toBe("https://www.linkedin.com/in/mrigendra-man-baidhya/");
     expect(profile.github).toBe("https://github.com/MrigendraMB");
+    expect(profile.portfolioUrl).toBe("https://www.mrigendramb.com.np/");
     expect(profile.tableauProfile).toBe(
       "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
     );

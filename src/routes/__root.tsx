@@ -95,7 +95,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Full-Stack Developer with AI Engineering capabilities, based in Kathmandu, Nepal.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Mrigendra Man Baidhya" },
+      { property: "og:url", content: "https://www.mrigendramb.com.np/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Mrigendra Man Baidhya - Full-Stack & AI/ML Portfolio" },
+      {
+        name: "twitter:description",
+        content:
+          "Full-Stack Developer with AI Engineering capabilities, based in Kathmandu, Nepal.",
+      },
+      { name: "twitter:url", content: "https://www.mrigendramb.com.np/" },
     ],
     links: [
       {
@@ -106,7 +115,46 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": "https://www.mrigendramb.com.np/#website",
+              url: "https://www.mrigendramb.com.np/",
+              name: "Mrigendra Man Baidhya",
+              description:
+                "Portfolio of Mrigendra Man Baidhya, a Computer Science student in Kathmandu, Nepal interested in full-stack development, AI/ML engineering, and Tableau data visualization.",
+            },
+            {
+              "@type": "Person",
+              "@id": "https://www.mrigendramb.com.np/#person",
+              name: "Mrigendra Man Baidhya",
+              url: "https://www.mrigendramb.com.np/",
+              email: "mailto:mrigendra.baidhya@gmail.com",
+              jobTitle: "Full-Stack Developer with AI Engineering Capabilities",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Kathmandu",
+                addressCountry: "NP",
+              },
+              sameAs: [
+                "https://github.com/MrigendraMB",
+                "https://www.linkedin.com/in/mrigendra-man-baidhya/",
+                "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
+              ],
+            },
+          ],
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,

@@ -452,6 +452,9 @@ html {
   gap: 8px;
 }
 .chat-turnstile {
+  padding-inline: 14px;
+}
+.chat-turnstile-active {
   padding: 0 14px 10px;
 }
 .chat-footer {

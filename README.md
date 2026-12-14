@@ -11,7 +11,7 @@ Built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, 
   - Streaming SSE replies via Google Gemini REST API (`gemini-2.5-flash` by default).
   - Multi-turn session memory in Upstash Redis with rolling conversation summaries (preserving recruiter company/role context across turns) and 30-minute inactivity expiry.
   - HMAC-signed `HttpOnly` session ownership cookies preventing cross-visitor session access.
-  - Atomic Redis rate limiting (`1 req/sec` per IP + configurable daily limits, defaulting to `50` global requests/day and `40` per IP/day; note that rolling conversation summarization issues an additional Gemini call whenever older turns are compacted), Cloudflare Turnstile bot verification, Zod request validation, explicit same-origin CSRF checks, and prompt-injection safeguards.
+  - Atomic Redis rate limiting (`1 req/sec` per IP with progressive burst cooldowns + configurable daily limits, defaulting to `200` global requests/day and `150` per IP/session/day; note that rolling conversation summarization issues an additional Gemini call whenever older turns are compacted, so adjust `CHAT_DAILY_GLOBAL_LIMIT` based on your Gemini API quota), Cloudflare Turnstile bot verification, Zod request validation, explicit same-origin CSRF checks, and prompt-injection safeguards.
 
 ## Local Development
 

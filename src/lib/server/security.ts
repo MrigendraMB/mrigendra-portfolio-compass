@@ -194,8 +194,14 @@ export async function verifyTurnstileToken(options: {
     throw new ValidationError("Human verification failed. Please retry the check.", 403);
   }
 
-  const body = (await response.json()) as { success?: boolean };
+  const body = (await response.json()) as {
+    success?: boolean;
+    "error-codes"?: string[];
+  };
   if (!body.success) {
+    console.warn("[turnstile] siteverify rejected", {
+      errorCodes: body["error-codes"] ?? [],
+    });
     throw new ValidationError(
       "Human verification expired or failed. Please complete the check again.",
       403,

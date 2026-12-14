@@ -23,8 +23,17 @@ export const Route = createFileRoute("/")({
           "Full-Stack Developer with AI Engineering capabilities. Open to internships, full-time, and remote opportunities.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.mrigendramb.com.np/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Mrigendra Man Baidhya - Software & AI/ML Portfolio" },
+      {
+        name: "twitter:description",
+        content:
+          "Full-Stack Developer with AI Engineering capabilities. Open to internships, full-time, and remote opportunities.",
+      },
+      { name: "twitter:url", content: "https://www.mrigendramb.com.np/" },
     ],
+    links: [{ rel: "canonical", href: "https://www.mrigendramb.com.np/" }],
   }),
   component: Index,
 });

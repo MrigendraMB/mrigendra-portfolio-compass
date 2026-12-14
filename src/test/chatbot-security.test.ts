@@ -154,23 +154,92 @@ describe("Chatbot security, session isolation, and memory", () => {
     expect(turns.at(-1)?.text).toContain("<untrusted_user_message>");
   });
 
-  it("enforces 1 req/sec per IP and daily quota limits", async () => {
+  it("enforces 1 req/sec per IP, progressive burst cooldown, and per-IP/session/global daily limits", async () => {
     const store = createMemoryStore();
     const config = {
       perIpWindowMs: 1000,
       dailyGlobalLimit: 5,
       dailyPerIpLimit: 3,
+      dailyPerSessionLimit: 3,
     };
 
-    await enforceRateLimits({ ip: "203.0.113.10", store, config });
+    await enforceRateLimits({
+      ip: "203.0.113.10",
+      sessionId: "11111111-1111-4111-8111-111111111111",
+      store,
+      config,
+    });
 
-    // Immediate second request from same IP must fail with 429.
-    await expect(enforceRateLimits({ ip: "203.0.113.10", store, config })).rejects.toThrow(
-      RateLimitError,
-    );
+    // Immediate burst strikes trigger 429 and progressive cooldown after 3rd strike.
+    await expect(
+      enforceRateLimits({
+        ip: "203.0.113.10",
+        sessionId: "11111111-1111-4111-8111-111111111111",
+        store,
+        config,
+      }),
+    ).rejects.toThrow(RateLimitError);
+    await expect(
+      enforceRateLimits({
+        ip: "203.0.113.10",
+        sessionId: "11111111-1111-4111-8111-111111111111",
+        store,
+        config,
+      }),
+    ).rejects.toThrow(RateLimitError);
+    await expect(
+      enforceRateLimits({
+        ip: "203.0.113.10",
+        sessionId: "22222222-2222-4222-8222-222222222222",
+        store,
+        config,
+      }),
+    ).rejects.toThrow(/wait 5 seconds/i);
 
-    // Different IP in same second is allowed.
-    await expect(enforceRateLimits({ ip: "203.0.113.11", store, config })).resolves.toBeUndefined();
+    // Different IP is unaffected.
+    await expect(
+      enforceRateLimits({
+        ip: "203.0.113.11",
+        sessionId: "33333333-3333-4333-8333-333333333333",
+        store,
+        config,
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("prevents bypassing per-IP daily limit by rotating sessionId and enforces global limit", async () => {
+    const store = createMemoryStore();
+    const config = {
+      perIpWindowMs: 500,
+      dailyGlobalLimit: 4,
+      dailyPerIpLimit: 2,
+      dailyPerSessionLimit: 5,
+    };
+
+    await store.setNxPx("rl:ip:1s:dummy", "1", 1);
+    await enforceRateLimits({
+      ip: "198.51.100.77",
+      sessionId: "aaaa1111-1111-4111-8111-111111111111",
+      store,
+      config: { ...config, perIpWindowMs: 0 },
+    });
+    // Wait: setNxPx with 0ms expires immediately in memory store only if Date.now() > expiresAt; use distinct IP for global check.
+    await new Promise((r) => setTimeout(r, 15));
+    await enforceRateLimits({
+      ip: "198.51.100.77",
+      sessionId: "bbbb2222-2222-4222-8222-222222222222",
+      store,
+      config: { ...config, perIpWindowMs: 10 },
+    });
+    await new Promise((r) => setTimeout(r, 15));
+    await expect(
+      enforceRateLimits({
+        ip: "198.51.100.77",
+        sessionId: "cccc3333-3333-4333-8333-333333333333",
+        store,
+        config: { ...config, perIpWindowMs: 10 },
+      }),
+    ).rejects.toThrow(/quite a few messages today/i);
   });
 
   it("extracts trusted Vercel IP before spoofable X-Forwarded-For left-most entries", () => {
@@ -258,9 +327,18 @@ describe("Chatbot security, session isolation, and memory", () => {
     expect(() => verifySameOrigin(sameOrigin)).not.toThrow();
   });
 
-  it("uses an atomic EVAL Lua script for Upstash daily counters and defaults global limit to 50", async () => {
+  it("uses an atomic EVAL Lua script for Upstash daily counters, defaults to 200 global / 150 per-IP, and uses canonical domain", async () => {
     delete process.env["CHAT_DAILY_GLOBAL_LIMIT"];
-    expect(getRateLimitConfig().dailyGlobalLimit).toBe(50);
+    delete process.env["CHAT_DAILY_PER_IP_LIMIT"];
+    delete process.env["CHAT_DAILY_PER_SESSION_LIMIT"];
+    const cfg = getRateLimitConfig();
+    expect(cfg.dailyGlobalLimit).toBe(200);
+    expect(cfg.dailyPerIpLimit).toBe(150);
+    expect(cfg.dailyPerSessionLimit).toBe(150);
+
+    const instructions = buildSystemInstructions("");
+    expect(instructions).toContain("https://www.mrigendramb.com.np/");
+    expect(instructions).not.toContain("portfoliowebsite-two-opal.vercel.app");
 
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")

@@ -91,7 +91,7 @@ export const Route = createFileRoute("/api/chat")({
           });
 
           const store = getRedisStore();
-          await enforceRateLimits({ ip: clientIp, store });
+          await enforceRateLimits({ ip: clientIp, sessionId: payload.sessionId, store });
 
           const existingSession = await loadOwnedSession(
             payload.sessionId,
@@ -123,28 +123,47 @@ export const Route = createFileRoute("/api/chat")({
           const systemPrompt = buildSystemInstructions(existingSession?.summary ?? "");
           const turns = buildPromptTurns(existingSession?.messages ?? [], payload.message);
 
+          // Pull the first chunk before committing HTTP 200 text/event-stream so
+          // upstream Gemini errors (404 model, 401 key, 429 quota, 504 timeout) return proper HTTP status + JSON.
+          const iterator = streamGeminiReply({
+            systemPrompt,
+            turns,
+            signal: request.signal,
+          });
+
+          const firstStep = await iterator.next();
+          if (firstStep.done || !firstStep.value) {
+            await iterator.return?.(undefined);
+            throw new GeminiError(
+              "No response was generated. Please rephrase and try again.",
+              502,
+              "upstream_error",
+            );
+          }
+
+          const firstChunk = firstStep.value;
           const encoder = new TextEncoder();
           const stream = new ReadableStream({
             async start(controller) {
-              let fullReply = "";
+              let fullReply = firstChunk;
               try {
-                for await (const chunk of streamGeminiReply({
-                  systemPrompt,
-                  turns,
-                  signal: request.signal,
-                })) {
-                  fullReply += chunk;
-                  controller.enqueue(
-                    encoder.encode(`data: ${JSON.stringify({ type: "delta", text: chunk })}\n\n`),
-                  );
-                }
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ type: "delta", text: firstChunk })}\n\n`,
+                  ),
+                );
 
-                if (!fullReply.trim()) {
-                  throw new GeminiError(
-                    "No response was generated. Please rephrase and try again.",
-                    502,
-                    "upstream_error",
-                  );
+                while (true) {
+                  const step = await iterator.next();
+                  if (step.done) break;
+                  if (step.value) {
+                    fullReply += step.value;
+                    controller.enqueue(
+                      encoder.encode(
+                        `data: ${JSON.stringify({ type: "delta", text: step.value })}\n\n`,
+                      ),
+                    );
+                  }
                 }
 
                 await saveAndCompactSession({
@@ -158,6 +177,9 @@ export const Route = createFileRoute("/api/chat")({
 
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
               } catch (err) {
+                console.error("[api/chat] stream interrupted", {
+                  error: err instanceof Error ? err.message : String(err),
+                });
                 const message =
                   err instanceof GeminiError || err instanceof RedisError
                     ? err.message
@@ -166,6 +188,7 @@ export const Route = createFileRoute("/api/chat")({
                   encoder.encode(`data: ${JSON.stringify({ type: "error", error: message })}\n\n`),
                 );
               } finally {
+                await iterator.return?.(undefined);
                 controller.close();
               }
             },
@@ -174,6 +197,7 @@ export const Route = createFileRoute("/api/chat")({
           const headers: Record<string, string> = {
             "content-type": "text/event-stream; charset=utf-8",
             "cache-control": "no-store",
+            "x-accel-buffering": "no",
             connection: "keep-alive",
           };
           if (ownershipCookie) headers["set-cookie"] = ownershipCookie;

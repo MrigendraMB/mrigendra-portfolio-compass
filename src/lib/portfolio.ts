@@ -9,7 +9,7 @@ export const profile = {
   email: "mrigendra.baidhya@gmail.com",
   linkedin: "https://www.linkedin.com/in/mrigendra-man-baidhya/",
   github: "https://github.com/MrigendraMB",
-  portfolioUrl: "https://portfoliowebsite-two-opal.vercel.app/",
+  portfolioUrl: "https://www.mrigendramb.com.np/",
   tableauProfile: "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
   availability: {
     summary: "Open to internships, full-time roles, and remote opportunities",
@@ -202,7 +202,7 @@ export const projects: PortfolioProject[] = [
     detail:
       "Built on TanStack Start and Nitro for Vercel deployment. Features a private server-only profile context, rolling conversation summaries across visitor turns, IP-based rate limiting, and prompt-injection safeguards.",
     githubUrl: "https://github.com/MrigendraMB/mrigendra-portfolio-compass",
-    liveUrl: "https://portfoliowebsite-two-opal.vercel.app/",
+    liveUrl: "https://www.mrigendramb.com.np/",
   },
   {
     id: "tableau",

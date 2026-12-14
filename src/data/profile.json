@@ -85,7 +85,7 @@
       "status": "Active / Current Upgrade",
       "description": "Interactive personal portfolio built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, Recharts, and a secure Gemini + Upstash Redis AI representative.",
       "github": "https://github.com/MrigendraMB/mrigendra-portfolio-compass",
-      "liveUrl": "https://portfoliowebsite-two-opal.vercel.app/"
+      "liveUrl": "https://www.mrigendramb.com.np/"
     },
     {
       "name": "Tableau Data Visualizations",
@@ -120,7 +120,7 @@
     "email": "mrigendra.baidhya@gmail.com",
     "github": "https://github.com/MrigendraMB",
     "linkedin": "https://www.linkedin.com/in/mrigendra-man-baidhya/",
-    "portfolio": "https://portfoliowebsite-two-opal.vercel.app/",
+    "portfolio": "https://www.mrigendramb.com.np/",
     "tableau": "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes"
   }
 }

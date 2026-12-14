@@ -26,6 +26,7 @@ const starterPrompts = [
 
 const SESSION_STORAGE_KEY = "mrigendra_portfolio_chat_session_id";
 const MAX_INPUT_CHARS = 600;
+const TURNSTILE_EXECUTE_TIMEOUT_MS = 20_000;
 
 type TurnstileApi = {
   render: (
@@ -34,11 +35,17 @@ type TurnstileApi = {
       sitekey: string;
       theme?: "dark" | "light" | "auto";
       size?: "normal" | "compact" | "flexible";
+      appearance?: "always" | "execute" | "interaction-only";
+      execution?: "render" | "execute";
       callback: (token: string) => void;
       "expired-callback"?: () => void;
-      "error-callback"?: () => void;
+      "error-callback"?: (errorCode?: string) => void;
+      "timeout-callback"?: () => void;
+      "before-interactive-callback"?: () => void;
+      "after-interactive-callback"?: () => void;
     },
   ) => string;
+  execute: (containerOrId: string | HTMLElement) => void;
   reset: (widgetId?: string) => void;
   remove: (widgetId: string) => void;
 };
@@ -49,25 +56,51 @@ declare global {
   }
 }
 
-function getOrCreateSessionId(): string {
+export function generateSecureUuidV4(): string | null {
+  const cryptoObj = globalThis.crypto;
+  if (cryptoObj && typeof cryptoObj.randomUUID === "function") {
+    return cryptoObj.randomUUID();
+  }
+  if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    cryptoObj.getRandomValues(bytes);
+    bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+    bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return null;
+}
+
+const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function getOrCreateSessionId(): string | null {
   if (typeof window === "undefined") {
     return "00000000-0000-4000-8000-000000000000";
   }
   try {
     const existing = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (existing && /^[0-9a-f-]{36}$/i.test(existing)) {
+    if (existing && UUID_V4_RE.test(existing)) {
       return existing;
     }
-    const created = crypto.randomUUID();
-    window.sessionStorage.setItem(SESSION_STORAGE_KEY, created);
-    return created;
   } catch {
-    return crypto.randomUUID();
+    // Ignore storage read errors in restricted environments
   }
+
+  const created = generateSecureUuidV4();
+  if (!created) return null;
+
+  try {
+    window.sessionStorage.setItem(SESSION_STORAGE_KEY, created);
+  } catch {
+    // Ignore storage write errors in restricted environments
+  }
+  return created;
 }
 
-function rotateSessionId(): string {
-  const next = crypto.randomUUID();
+function rotateSessionId(): string | null {
+  const next = generateSecureUuidV4();
+  if (!next) return null;
   if (typeof window !== "undefined") {
     try {
       window.sessionStorage.setItem(SESSION_STORAGE_KEY, next);
@@ -99,21 +132,37 @@ function loadTurnstileScript(): Promise<void> {
   return turnstileScriptPromise;
 }
 
+type PendingTokenResolver = {
+  resolve: (token: string) => void;
+  reject: (err: Error) => void;
+};
+
 export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) {
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [sessionId, setSessionId] = useState<string>(() => getOrCreateSessionId());
-  const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
+  const [sessionId, setSessionId] = useState<string | null>(() => getOrCreateSessionId());
   const [serverTurnstileRequired, setServerTurnstileRequired] = useState(false);
+  const [interactiveChallenge, setInteractiveChallenge] = useState(false);
 
   const textarea = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | null>(null);
+  const tokenRef = useRef<string | undefined>(undefined);
+  const pendingTokenRef = useRef<PendingTokenResolver | null>(null);
+  const hasExecutedRef = useRef(false);
 
   const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"]?.trim();
+
+  const rejectPendingToken = useCallback((message: string) => {
+    if (pendingTokenRef.current) {
+      const pending = pendingTokenRef.current;
+      pendingTokenRef.current = null;
+      pending.reject(new Error(message));
+    }
+  }, []);
 
   useEffect(() => {
     if (focusOnMount) textarea.current?.focus();
@@ -162,24 +211,70 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
       .then(() => {
         if (!active || !turnstileContainerRef.current || !window.turnstile) return;
         if (turnstileWidgetId.current) return;
+        turnstileContainerRef.current.innerHTML = "";
+        hasExecutedRef.current = false;
+        tokenRef.current = undefined;
+
         turnstileWidgetId.current = window.turnstile.render(turnstileContainerRef.current, {
           sitekey: siteKey,
           theme: "dark",
           size: "flexible",
+          appearance: "interaction-only",
+          execution: "execute",
           callback: (token) => {
+            if (!active) return;
+            setInteractiveChallenge(false);
+            setErrorMsg(null);
+            if (pendingTokenRef.current) {
+              const pending = pendingTokenRef.current;
+              pendingTokenRef.current = null;
+              pending.resolve(token);
+            } else {
+              tokenRef.current = token;
+            }
+          },
+          "before-interactive-callback": () => {
             if (active) {
-              setTurnstileToken(token);
-              setErrorMsg(null);
+              setInteractiveChallenge(true);
+            }
+          },
+          "after-interactive-callback": () => {
+            if (active) {
+              setInteractiveChallenge(false);
             }
           },
           "expired-callback": () => {
-            if (active) setTurnstileToken(undefined);
+            if (!active) return;
+            tokenRef.current = undefined;
+            setInteractiveChallenge(false);
+            rejectPendingToken("Verification token expired. Please try sending again.");
           },
-          "error-callback": () => {
-            if (active) {
-              setTurnstileToken(undefined);
-              setErrorMsg("Human verification failed to load. Please refresh and try again.");
+          "timeout-callback": () => {
+            if (!active) return;
+            tokenRef.current = undefined;
+            setInteractiveChallenge(false);
+            rejectPendingToken("Human verification timed out. Please try sending again.");
+          },
+          "error-callback": (errorCode) => {
+            if (!active) return;
+            tokenRef.current = undefined;
+            setInteractiveChallenge(false);
+            const hostname = typeof window !== "undefined" ? window.location.hostname : "unknown";
+            console.warn("[turnstile] verification error", {
+              errorCode: errorCode ?? "unknown",
+              hostname,
+            });
+            if (errorCode === "110200") {
+              rejectPendingToken(
+                `Human verification error (110200) for "${hostname}". Open http://localhost:8080 or ensure "${hostname}" is allowed in Cloudflare Turnstile.`,
+              );
+              return;
             }
+            rejectPendingToken(
+              errorCode
+                ? `Human verification error (${errorCode}) on "${hostname}". Ensure this domain is allowed in Cloudflare Turnstile.`
+                : "Human verification failed. Ensure this domain is allowed in Cloudflare Turnstile.",
+            );
           },
         });
       })
@@ -191,6 +286,10 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
 
     return () => {
       active = false;
+      tokenRef.current = undefined;
+      hasExecutedRef.current = false;
+      setInteractiveChallenge(false);
+      rejectPendingToken("Verification cancelled.");
       if (turnstileWidgetId.current && window.turnstile) {
         try {
           window.turnstile.remove(turnstileWidgetId.current);
@@ -200,11 +299,74 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         turnstileWidgetId.current = null;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, rejectPendingToken]);
 
-  const resetTurnstile = useCallback(() => {
-    setTurnstileToken(undefined);
-    if (turnstileWidgetId.current && window.turnstile) {
+  const acquireFreshTurnstileToken = useCallback(async (): Promise<string | undefined> => {
+    if (!siteKey) {
+      if (serverTurnstileRequired) {
+        throw new Error(
+          "Human verification is required by the server, but VITE_TURNSTILE_SITE_KEY is missing.",
+        );
+      }
+      return undefined;
+    }
+
+    // Consume an unspent token if one was already issued (never reuse a token).
+    if (tokenRef.current) {
+      const fresh = tokenRef.current;
+      tokenRef.current = undefined;
+      return fresh;
+    }
+
+    await loadTurnstileScript();
+    if (!window.turnstile || !turnstileWidgetId.current) {
+      throw new Error("Human verification is still initializing. Please try again in a moment.");
+    }
+
+    const widgetId = turnstileWidgetId.current;
+    if (hasExecutedRef.current) {
+      try {
+        window.turnstile.reset(widgetId);
+      } catch {
+        // Ignore reset failure before execute
+      }
+    }
+    hasExecutedRef.current = true;
+
+    return new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (pendingTokenRef.current) {
+          pendingTokenRef.current = null;
+          setInteractiveChallenge(false);
+          reject(new Error("Human verification timed out. Please try again."));
+        }
+      }, TURNSTILE_EXECUTE_TIMEOUT_MS);
+
+      pendingTokenRef.current = {
+        resolve: (token) => {
+          clearTimeout(timer);
+          resolve(token);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
+        },
+      };
+
+      try {
+        window.turnstile?.execute(widgetId);
+      } catch {
+        clearTimeout(timer);
+        pendingTokenRef.current = null;
+        reject(new Error("Could not start human verification. Please refresh and try again."));
+      }
+    });
+  }, [siteKey, serverTurnstileRequired]);
+
+  const resetTurnstileWidget = useCallback(() => {
+    tokenRef.current = undefined;
+    setInteractiveChallenge(false);
+    if (turnstileWidgetId.current && window.turnstile && hasExecutedRef.current) {
       try {
         window.turnstile.reset(turnstileWidgetId.current);
       } catch {
@@ -220,15 +382,18 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     setSessionId(nextSessionId);
     setMessages([]);
     setErrorMsg(null);
+    resetTurnstileWidget();
     textarea.current?.focus();
 
     try {
-      await fetch("/api/chat", {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sessionId: oldSessionId }),
-      });
+      if (oldSessionId) {
+        await fetch("/api/chat", {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ sessionId: oldSessionId }),
+        });
+      }
     } catch {
       // Local reset remains complete even if network fails
     }
@@ -243,21 +408,33 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
       return;
     }
 
-    if ((siteKey || serverTurnstileRequired) && !turnstileToken) {
-      setErrorMsg("Please complete the human verification check below before sending.");
+    if (!sessionId) {
+      setErrorMsg(
+        "Secure session generation is unavailable in this browser environment. Please use a modern browser over HTTPS or localhost.",
+      );
       return;
     }
 
     setErrorMsg(null);
-    const userMessageId = crypto.randomUUID();
-    const assistantMessageId = crypto.randomUUID();
+    setBusy(true);
+
+    let turnstileToken: string | undefined;
+    try {
+      turnstileToken = await acquireFreshTurnstileToken();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Human verification failed.");
+      setBusy(false);
+      return;
+    }
+
+    const userMessageId = generateSecureUuidV4() ?? `user-${Date.now()}`;
+    const assistantMessageId = generateSecureUuidV4() ?? `assistant-${Date.now()}`;
 
     setMessages((old) => [
       ...old,
       { id: userMessageId, role: "user", parts: [{ type: "text", text }] },
     ]);
     setInput("");
-    setBusy(true);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -307,31 +484,21 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         return;
       }
 
-      // Stream progressive SSE deltas
-      setMessages((old) => [
-        ...old,
-        { id: assistantMessageId, role: "assistant", parts: [{ type: "text", text: "" }] },
-      ]);
-
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
       let accumulated = "";
+      let bubbleCreated = false;
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+      const processEventBlock = (eventBlock: string) => {
+        const dataLines = eventBlock
+          .split(/\r?\n/)
+          .filter((l) => l.startsWith("data:"))
+          .map((l) => l.slice(5).trim());
+        if (dataLines.length === 0) return;
 
-        const events = buffer.split("\n\n");
-        buffer = events.pop() ?? "";
-
-        for (const event of events) {
-          const line = event.split(/\r?\n/).find((l) => l.startsWith("data:"));
-          if (!line) continue;
-          const raw = line.slice(5).trim();
+        for (const raw of dataLines) {
           if (!raw) continue;
-
           try {
             const payload = JSON.parse(raw) as {
               type?: string;
@@ -340,16 +507,28 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
             };
             if (payload.type === "delta" && typeof payload.text === "string") {
               accumulated += payload.text;
-              setMessages((old) =>
-                old.map((m) =>
-                  m.id === assistantMessageId
-                    ? { ...m, parts: [{ type: "text", text: accumulated }] }
-                    : m,
-                ),
-              );
+              if (!bubbleCreated) {
+                bubbleCreated = true;
+                setMessages((old) => [
+                  ...old,
+                  {
+                    id: assistantMessageId,
+                    role: "assistant",
+                    parts: [{ type: "text", text: accumulated }],
+                  },
+                ]);
+              } else {
+                setMessages((old) =>
+                  old.map((m) =>
+                    m.id === assistantMessageId
+                      ? { ...m, parts: [{ type: "text", text: accumulated }] }
+                      : m,
+                  ),
+                );
+              }
             } else if (payload.type === "error") {
               setErrorMsg(payload.error ?? "The stream was interrupted. Please try again.");
-              if (!accumulated.trim()) {
+              if (!accumulated.trim() && bubbleCreated) {
                 setMessages((old) => old.filter((m) => m.id !== assistantMessageId));
               }
             }
@@ -357,6 +536,24 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
             // Ignore malformed SSE frame
           }
         }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() ?? "";
+
+        for (const event of events) {
+          processEventBlock(event);
+        }
+      }
+
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        processEventBlock(buffer);
       }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
@@ -365,7 +562,8 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     } finally {
       abortRef.current = null;
       setBusy(false);
-      if (siteKey) resetTurnstile();
+      // Clear single-use token and reset widget quietly so the next message gets a fresh token.
+      resetTurnstileWidget();
       textarea.current?.focus();
     }
   }
@@ -447,7 +645,16 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
       )}
 
       {siteKey && (
-        <div className="chat-turnstile">
+        <div
+          className={
+            interactiveChallenge ? "chat-turnstile chat-turnstile-active" : "chat-turnstile"
+          }
+        >
+          {interactiveChallenge && (
+            <p className="text-[11px] text-muted-foreground mb-2">
+              Quick security check required before sending your message:
+            </p>
+          )}
           <div ref={turnstileContainerRef} />
         </div>
       )}

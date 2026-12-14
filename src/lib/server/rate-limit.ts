@@ -17,6 +17,7 @@ export type RateLimitConfig = {
   perIpWindowMs: number;
   dailyGlobalLimit: number;
   dailyPerIpLimit: number;
+  dailyPerSessionLimit: number;
 };
 
 const IPV4_RE = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
@@ -82,8 +83,9 @@ function readIntEnv(name: string, fallback: number, min: number, max: number): n
 export function getRateLimitConfig(): RateLimitConfig {
   return {
     perIpWindowMs: readIntEnv("CHAT_RATE_LIMIT_WINDOW_MS", 1_000, 500, 60_000),
-    dailyGlobalLimit: readIntEnv("CHAT_DAILY_GLOBAL_LIMIT", 50, 10, 50_000),
-    dailyPerIpLimit: readIntEnv("CHAT_DAILY_PER_IP_LIMIT", 40, 2, 1_000),
+    dailyGlobalLimit: readIntEnv("CHAT_DAILY_GLOBAL_LIMIT", 200, 10, 50_000),
+    dailyPerIpLimit: readIntEnv("CHAT_DAILY_PER_IP_LIMIT", 150, 2, 5_000),
+    dailyPerSessionLimit: readIntEnv("CHAT_DAILY_PER_SESSION_LIMIT", 150, 2, 5_000),
   };
 }
 
@@ -91,8 +93,16 @@ function utcDayKey(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
+function cooldownMsForBurstStrikes(strikes: number): number {
+  if (strikes >= 8) return 30_000;
+  if (strikes >= 5) return 15_000;
+  if (strikes >= 3) return 5_000;
+  return 0;
+}
+
 export async function enforceRateLimits(options: {
   ip: string;
+  sessionId?: string;
   store: RedisStore;
   config?: RateLimitConfig;
 }): Promise<void> {
@@ -100,13 +110,35 @@ export async function enforceRateLimits(options: {
   const ipKey = hashIp(options.ip);
   const day = utcDayKey();
 
+  // Check if an active progressive cooldown is in effect for repeated burst abuse.
+  const cooldownKey = `rl:ip:cooldown:${ipKey}`;
+  const activeCooldown = await options.store.get(cooldownKey);
+  if (activeCooldown) {
+    const retrySec = Math.max(1, Number.parseInt(activeCooldown, 10) || 5);
+    throw new RateLimitError(
+      `Slow down a bit, please wait ${retrySec} seconds before sending another message.`,
+      retrySec,
+    );
+  }
+
   // Atomic 1 request per second per IP lock.
   const secKey = `rl:ip:1s:${ipKey}`;
   const acquired = await options.store.setNxPx(secKey, "1", config.perIpWindowMs);
   if (!acquired) {
+    const strikes = await options.store.incrWithExpire(`rl:ip:abuse:${ipKey}`, 60);
+    const cooldownMs = cooldownMsForBurstStrikes(strikes);
+    const retrySec =
+      cooldownMs > 0
+        ? Math.ceil(cooldownMs / 1000)
+        : Math.max(1, Math.ceil(config.perIpWindowMs / 1000));
+
+    if (cooldownMs > 0) {
+      await options.store.set(cooldownKey, String(retrySec), retrySec);
+    }
+
     throw new RateLimitError(
-      "You are sending messages too quickly. Please wait a second before sending another.",
-      Math.max(1, Math.ceil(config.perIpWindowMs / 1000)),
+      `Slow down a bit, please wait ${retrySec} second${retrySec === 1 ? "" : "s"} before sending another message.`,
+      retrySec,
     );
   }
 
@@ -114,16 +146,30 @@ export async function enforceRateLimits(options: {
   const ipDailyCount = await options.store.incrWithExpire(`rl:daily:ip:${ipKey}:${day}`, 90_000);
   if (ipDailyCount > config.dailyPerIpLimit) {
     throw new RateLimitError(
-      "You have reached today's message limit for this visitor session. Please try again tomorrow or reach out via email/LinkedIn.",
+      "Looks like you've sent quite a few messages today! Please try again tomorrow, or reach out to Mrigendra directly via email or LinkedIn.",
       3600,
     );
+  }
+
+  // Atomic per-session daily quota (if sessionId provided).
+  if (options.sessionId) {
+    const sessionDailyCount = await options.store.incrWithExpire(
+      `rl:daily:session:${options.sessionId}:${day}`,
+      90_000,
+    );
+    if (sessionDailyCount > config.dailyPerSessionLimit) {
+      throw new RateLimitError(
+        "This conversation has reached today's message limit. Please start again tomorrow or reach out to Mrigendra directly via email or LinkedIn.",
+        3600,
+      );
+    }
   }
 
   // Atomic global daily safety quota for free-tier protection.
   const globalDailyCount = await options.store.incrWithExpire(`rl:daily:global:${day}`, 90_000);
   if (globalDailyCount > config.dailyGlobalLimit) {
     throw new RateLimitError(
-      "The portfolio assistant has reached today's usage limit. Please check back tomorrow or contact Mrigendra directly.",
+      "The chat has hit its daily usage cap for today to keep things running smoothly. Feel free to check back tomorrow or contact Mrigendra directly via email or LinkedIn.",
       3600,
     );
   }
