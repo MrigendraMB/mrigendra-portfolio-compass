@@ -186,7 +186,7 @@ describe("Portfolio UI interactions", () => {
     ).turnstileToken;
     expect(token1).toBe("fresh-token-1");
     expect(token2).toBe("fresh-token-2");
-    expect(executeSpy).toHaveBeenCalledTimes(2);
+    expect(executeSpy).toHaveBeenCalledTimes(3);
     expect(resetSpy).toHaveBeenCalled();
     expect(
       screen.queryByText(/Quick security check required before sending your message/i),
@@ -233,7 +233,7 @@ describe("Portfolio UI interactions", () => {
       ).toBeInTheDocument();
     });
 
-    // Simulate Turnstile 110200 domain error
+    // Simulate Turnstile 110200 domain error during an active send (user bubble must remain visible + Retry available).
     act(() => {
       latestOpts?.["error-callback"]?.("110200");
     });
@@ -241,7 +241,123 @@ describe("Portfolio UI interactions", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(/110200.*localhost/i);
     });
+    expect(screen.getByText("Tell me about Mrigendra.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(0);
+  });
+
+  it("renders user message optimistically before Turnstile resolves and retries without duplicating", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+    let latestOpts: Parameters<NonNullable<typeof window.turnstile>["render"]>[1] | undefined;
+    let execCount = 0;
+
+    window.turnstile = {
+      render: (_el, opts) => {
+        latestOpts = opts;
+        return "widget-opt";
+      },
+      execute: () => {
+        execCount += 1;
+        // On mount pre-warm (execCount === 1), leave token unresolved to simulate slow Turnstile.
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      if ((init?.method ?? "GET") === "GET") {
+        return new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return createSseResponse(["Retried reply ok."]);
+    });
+
+    render(<Assistant />);
+    await waitFor(() => expect(latestOpts).toBeDefined());
+
+    fireEvent.click(screen.getByRole("button", { name: /Tell me about Mrigendra\./i }));
+
+    // Immediately visible BEFORE Turnstile resolves:
+    expect(screen.getByText("Tell me about Mrigendra.")).toBeInTheDocument();
+    expect(screen.getByText(/Thinking/i)).toBeInTheDocument();
+    // Reuses the in-flight pre-warm execution instead of restarting execute():
+    expect(execCount).toBe(1);
+    await act(async () => {});
+
+    // Fail the pending verification, then click Retry and resolve token.
+    act(() => {
+      latestOpts?.["timeout-callback"]?.();
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(execCount).toBe(2));
+    act(() => {
+      latestOpts?.callback("retry-token-1");
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Retried reply ok\./i)).toBeInTheDocument();
+    });
+    // User message appears only once (not duplicated on Retry).
+    expect(screen.getAllByText("Tell me about Mrigendra.")).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(1);
+  });
+
+  it("refreshes expired pre-warmed Turnstile tokens automatically in the background", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+    let latestOpts: Parameters<NonNullable<typeof window.turnstile>["render"]>[1] | undefined;
+    let tokenSeq = 0;
+
+    const resetSpy = vi.fn();
+    const executeSpy = vi.fn(() => {
+      tokenSeq += 1;
+      latestOpts?.callback(`bg-token-${tokenSeq}`);
+    });
+
+    window.turnstile = {
+      render: (_el, opts) => {
+        latestOpts = opts;
+        return "widget-exp";
+      },
+      execute: executeSpy,
+      reset: resetSpy,
+      remove: vi.fn(),
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      if ((init?.method ?? "GET") === "GET") {
+        return new Response(JSON.stringify({ geminiConfigured: true, turnstileRequired: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return createSseResponse(["Fresh after expiry."]);
+    });
+
+    render(<Assistant />);
+    await waitFor(() => expect(executeSpy).toHaveBeenCalledTimes(1));
+
+    // Simulate pre-warmed token expiring while user is idle on the page.
+    act(() => {
+      latestOpts?.["expired-callback"]?.();
+    });
+
+    expect(resetSpy).toHaveBeenCalledTimes(1);
+    expect(executeSpy).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole("button", { name: /Tell me about Mrigendra\./i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Fresh after expiry\./i)).toBeInTheDocument();
+    });
+
+    const postCall = fetchMock.mock.calls.find((c) => c[1]?.method === "POST");
+    const body = JSON.parse(String(postCall?.[1]?.body ?? "{}")) as { turnstileToken?: string };
+    expect(body.turnstileToken).toBe("bg-token-2");
   });
 
   it("falls back to crypto.getRandomValues for UUID v4 when crypto.randomUUID is unavailable", () => {

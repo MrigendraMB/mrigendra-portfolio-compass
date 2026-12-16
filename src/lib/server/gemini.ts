@@ -44,10 +44,12 @@ type GeminiPayload = {
   generationConfig: {
     temperature: number;
     maxOutputTokens: number;
+    thinkingConfig?: { thinkingLevel: "minimal" | "low" | "medium" | "high" };
   };
 };
 
 function buildPayload(
+  model: string,
   systemPrompt: string,
   turns: ChatTurn[],
   maxOutputTokens = 550,
@@ -64,6 +66,7 @@ function buildPayload(
     generationConfig: {
       temperature,
       maxOutputTokens,
+      ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
     },
   };
 }
@@ -137,7 +140,7 @@ export async function* streamGeminiReply(options: {
         "content-type": "application/json",
         "x-goog-api-key": apiKey,
       },
-      body: JSON.stringify(buildPayload(options.systemPrompt, options.turns, 550, 0.65)),
+      body: JSON.stringify(buildPayload(model, options.systemPrompt, options.turns, 550, 0.65)),
       signal: combinedSignal,
     });
   } catch (error) {
@@ -233,6 +236,7 @@ export async function generateGeminiText(options: {
       },
       body: JSON.stringify(
         buildPayload(
+          model,
           options.systemPrompt,
           options.turns,
           options.maxOutputTokens ?? 320,

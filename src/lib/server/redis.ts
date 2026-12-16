@@ -16,6 +16,7 @@ export interface RedisStore {
   del(key: string): Promise<void>;
   setNxPx(key: string, value: string, ttlMs: number): Promise<boolean>;
   incrWithExpire(key: string, ttlSeconds: number): Promise<number>;
+  evalLua?<T = unknown>(script: string, keys: string[], args: string[]): Promise<T>;
 }
 
 const REDIS_TIMEOUT_MS = 3_500;
@@ -109,6 +110,9 @@ export function createUpstashStore(url: string, token: string): RedisStore {
         "local current = redis.call('INCR', KEYS[1]); if current == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])); end; return current;";
       const count = await exec<number>(["EVAL", luaScript, 1, key, String(ttlSeconds)]);
       return typeof count === "number" ? count : Number(count ?? 0);
+    },
+    async evalLua<T = unknown>(script: string, keys: string[], args: string[]): Promise<T> {
+      return exec<T>(["EVAL", script, keys.length, ...keys, ...args]);
     },
   };
 }

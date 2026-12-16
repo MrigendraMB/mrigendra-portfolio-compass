@@ -77,6 +77,7 @@ export const Route = createFileRoute("/api/chat")({
       },
 
       POST: async ({ request }) => {
+        const tReqStart = performance.now();
         let ownershipCookie: string | undefined;
         try {
           verifySameOrigin(request);
@@ -89,6 +90,7 @@ export const Route = createFileRoute("/api/chat")({
             token: payload.turnstileToken,
             remoteIp: clientIp,
           });
+          const tAfterTurnstile = performance.now();
 
           const store = getRedisStore();
           await enforceRateLimits({ ip: clientIp, sessionId: payload.sessionId, store });
@@ -98,6 +100,7 @@ export const Route = createFileRoute("/api/chat")({
             ownership.ownerHash,
             store,
           );
+          const tAfterRedis = performance.now();
 
           const injectionCheck = detectPromptInjection(payload.message);
           if (injectionCheck.blocked && injectionCheck.safeReply) {
@@ -122,6 +125,7 @@ export const Route = createFileRoute("/api/chat")({
 
           const systemPrompt = buildSystemInstructions(existingSession?.summary ?? "");
           const turns = buildPromptTurns(existingSession?.messages ?? [], payload.message);
+          const tGeminiStart = performance.now();
 
           // Pull the first chunk before committing HTTP 200 text/event-stream so
           // upstream Gemini errors (404 model, 401 key, 429 quota, 504 timeout) return proper HTTP status + JSON.
@@ -132,6 +136,7 @@ export const Route = createFileRoute("/api/chat")({
           });
 
           const firstStep = await iterator.next();
+          const tFirstToken = performance.now();
           if (firstStep.done || !firstStep.value) {
             await iterator.return?.(undefined);
             throw new GeminiError(
@@ -173,6 +178,16 @@ export const Route = createFileRoute("/api/chat")({
                   userMessage: payload.message,
                   assistantMessage: fullReply.trim(),
                   store,
+                });
+                const tDone = performance.now();
+
+                console.info("[api/chat] timing", {
+                  turnstileMs: Math.round(tAfterTurnstile - tReqStart),
+                  redisMs: Math.round(tAfterRedis - tAfterTurnstile),
+                  geminiFirstTokenMs: Math.round(tFirstToken - tGeminiStart),
+                  streamAndSaveMs: Math.round(tDone - tFirstToken),
+                  totalMs: Math.round(tDone - tReqStart),
+                  historyLen: existingSession?.messages.length ?? 0,
                 });
 
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));

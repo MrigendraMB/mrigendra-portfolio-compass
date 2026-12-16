@@ -142,6 +142,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [failedText, setFailedText] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(() => getOrCreateSessionId());
   const [serverTurnstileRequired, setServerTurnstileRequired] = useState(false);
   const [interactiveChallenge, setInteractiveChallenge] = useState(false);
@@ -152,7 +153,9 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
   const turnstileWidgetId = useRef<string | null>(null);
   const tokenRef = useRef<string | undefined>(undefined);
   const pendingTokenRef = useRef<PendingTokenResolver | null>(null);
-  const hasExecutedRef = useRef(false);
+  const inFlightRef = useRef(false);
+  const needsResetRef = useRef(false);
+  const interactiveRequiredRef = useRef(false);
 
   const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"]?.trim();
 
@@ -212,7 +215,9 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         if (!active || !turnstileContainerRef.current || !window.turnstile) return;
         if (turnstileWidgetId.current) return;
         turnstileContainerRef.current.innerHTML = "";
-        hasExecutedRef.current = false;
+        inFlightRef.current = false;
+        needsResetRef.current = false;
+        interactiveRequiredRef.current = false;
         tokenRef.current = undefined;
 
         turnstileWidgetId.current = window.turnstile.render(turnstileContainerRef.current, {
@@ -223,6 +228,9 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
           execution: "execute",
           callback: (token) => {
             if (!active) return;
+            inFlightRef.current = false;
+            needsResetRef.current = true;
+            interactiveRequiredRef.current = false;
             setInteractiveChallenge(false);
             setErrorMsg(null);
             if (pendingTokenRef.current) {
@@ -234,29 +242,53 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
             }
           },
           "before-interactive-callback": () => {
-            if (active) {
+            if (!active) return;
+            interactiveRequiredRef.current = true;
+            if (pendingTokenRef.current) {
               setInteractiveChallenge(true);
             }
           },
           "after-interactive-callback": () => {
             if (active) {
+              interactiveRequiredRef.current = false;
               setInteractiveChallenge(false);
             }
           },
           "expired-callback": () => {
             if (!active) return;
+            inFlightRef.current = false;
+            needsResetRef.current = true;
+            interactiveRequiredRef.current = false;
             tokenRef.current = undefined;
             setInteractiveChallenge(false);
-            rejectPendingToken("Verification token expired. Please try sending again.");
+            if (pendingTokenRef.current) {
+              rejectPendingToken("Verification token expired. Please try sending again.");
+            } else if (turnstileWidgetId.current && window.turnstile) {
+              // Quietly refresh expired pre-warmed tokens in the background.
+              try {
+                window.turnstile.reset(turnstileWidgetId.current);
+                needsResetRef.current = false;
+                inFlightRef.current = true;
+                window.turnstile.execute(turnstileWidgetId.current);
+              } catch {
+                inFlightRef.current = false;
+              }
+            }
           },
           "timeout-callback": () => {
             if (!active) return;
+            inFlightRef.current = false;
+            needsResetRef.current = true;
+            interactiveRequiredRef.current = false;
             tokenRef.current = undefined;
             setInteractiveChallenge(false);
             rejectPendingToken("Human verification timed out. Please try sending again.");
           },
           "error-callback": (errorCode) => {
             if (!active) return;
+            inFlightRef.current = false;
+            needsResetRef.current = true;
+            interactiveRequiredRef.current = false;
             tokenRef.current = undefined;
             setInteractiveChallenge(false);
             const hostname = typeof window !== "undefined" ? window.location.hostname : "unknown";
@@ -277,6 +309,16 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
             );
           },
         });
+
+        // Quietly pre-warm a single-use token so the first Send starts immediately without waiting.
+        if (turnstileWidgetId.current) {
+          try {
+            inFlightRef.current = true;
+            window.turnstile.execute(turnstileWidgetId.current);
+          } catch {
+            inFlightRef.current = false;
+          }
+        }
       })
       .catch(() => {
         if (active) {
@@ -287,7 +329,9 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     return () => {
       active = false;
       tokenRef.current = undefined;
-      hasExecutedRef.current = false;
+      inFlightRef.current = false;
+      needsResetRef.current = false;
+      interactiveRequiredRef.current = false;
       setInteractiveChallenge(false);
       rejectPendingToken("Verification cancelled.");
       if (turnstileWidgetId.current && window.turnstile) {
@@ -324,19 +368,14 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     }
 
     const widgetId = turnstileWidgetId.current;
-    if (hasExecutedRef.current) {
-      try {
-        window.turnstile.reset(widgetId);
-      } catch {
-        // Ignore reset failure before execute
-      }
-    }
-    hasExecutedRef.current = true;
+    const reusingInFlight = inFlightRef.current;
 
     return new Promise<string>((resolve, reject) => {
       const timer = setTimeout(() => {
         if (pendingTokenRef.current) {
           pendingTokenRef.current = null;
+          inFlightRef.current = false;
+          needsResetRef.current = true;
           setInteractiveChallenge(false);
           reject(new Error("Human verification timed out. Please try again."));
         }
@@ -353,10 +392,25 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         },
       };
 
+      // Reuse an already-running pre-warm execution instead of resetting and restarting it.
+      if (reusingInFlight) {
+        if (interactiveRequiredRef.current) {
+          setInteractiveChallenge(true);
+        }
+        return;
+      }
+
       try {
+        if (needsResetRef.current) {
+          window.turnstile?.reset(widgetId);
+          needsResetRef.current = false;
+        }
+        interactiveRequiredRef.current = false;
+        inFlightRef.current = true;
         window.turnstile?.execute(widgetId);
       } catch {
         clearTimeout(timer);
+        inFlightRef.current = false;
         pendingTokenRef.current = null;
         reject(new Error("Could not start human verification. Please refresh and try again."));
       }
@@ -364,13 +418,20 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
   }, [siteKey, serverTurnstileRequired]);
 
   const resetTurnstileWidget = useCallback(() => {
-    tokenRef.current = undefined;
+    // Avoid redundant reset/execute if a fresh token is already ready or pre-warming is in flight.
+    if (tokenRef.current || inFlightRef.current) return;
     setInteractiveChallenge(false);
-    if (turnstileWidgetId.current && window.turnstile && hasExecutedRef.current) {
+    interactiveRequiredRef.current = false;
+    if (turnstileWidgetId.current && window.turnstile) {
       try {
-        window.turnstile.reset(turnstileWidgetId.current);
+        if (needsResetRef.current) {
+          window.turnstile.reset(turnstileWidgetId.current);
+          needsResetRef.current = false;
+        }
+        inFlightRef.current = true;
+        window.turnstile.execute(turnstileWidgetId.current);
       } catch {
-        // Ignore reset failure
+        inFlightRef.current = false;
       }
     }
   }, []);
@@ -382,6 +443,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     setSessionId(nextSessionId);
     setMessages([]);
     setErrorMsg(null);
+    setFailedText(null);
     resetTurnstileWidget();
     textarea.current?.focus();
 
@@ -399,7 +461,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     }
   }
 
-  async function send(rawText: string) {
+  async function send(rawText: string, options?: { skipUserAppend?: boolean }) {
     const text = rawText.trim();
     if (!text || busy) return;
 
@@ -415,32 +477,36 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
       return;
     }
 
+    const userMessageId = generateSecureUuidV4() ?? `user-${Date.now()}`;
+    const assistantMessageId = generateSecureUuidV4() ?? `assistant-${Date.now()}`;
+
+    // Optimistic UI: render the user's message, clear input, and show thinking indicator immediately.
     setErrorMsg(null);
+    setFailedText(null);
     setBusy(true);
+    if (!options?.skipUserAppend) {
+      setMessages((old) => [
+        ...old,
+        { id: userMessageId, role: "user", parts: [{ type: "text", text }] },
+      ]);
+      setInput("");
+    }
 
     let turnstileToken: string | undefined;
     try {
       turnstileToken = await acquireFreshTurnstileToken();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Human verification failed.");
+      setFailedText(text);
       setBusy(false);
       return;
     }
-
-    const userMessageId = generateSecureUuidV4() ?? `user-${Date.now()}`;
-    const assistantMessageId = generateSecureUuidV4() ?? `assistant-${Date.now()}`;
-
-    setMessages((old) => [
-      ...old,
-      { id: userMessageId, role: "user", parts: [{ type: "text", text }] },
-    ]);
-    setInput("");
 
     const controller = new AbortController();
     abortRef.current = controller;
 
     try {
-      const response = await fetch("/api/chat", {
+      const fetchPromise = fetch("/api/chat", {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
@@ -452,6 +518,13 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         signal: controller.signal,
       });
 
+      // The single-use token is now in flight to /api/chat; pre-warm the next token in parallel.
+      if (turnstileToken) {
+        resetTurnstileWidget();
+      }
+
+      const response = await fetchPromise;
+
       if (!response.ok) {
         let errText = "Could not reach the assistant. Please try again.";
         try {
@@ -461,6 +534,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
           // Use generic message
         }
         setErrorMsg(errText);
+        setFailedText(text);
         return;
       }
 
@@ -469,6 +543,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
         const data = (await response.json()) as { reply?: string; error?: string };
         if (data.error) {
           setErrorMsg(data.error);
+          setFailedText(text);
           return;
         }
         if (data.reply) {
@@ -528,6 +603,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
               }
             } else if (payload.type === "error") {
               setErrorMsg(payload.error ?? "The stream was interrupted. Please try again.");
+              setFailedText(text);
               if (!accumulated.trim() && bubbleCreated) {
                 setMessages((old) => old.filter((m) => m.id !== assistantMessageId));
               }
@@ -558,6 +634,7 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         setErrorMsg("Connection interrupted. Please try sending your message again.");
+        setFailedText(text);
       }
     } finally {
       abortRef.current = null;
@@ -640,7 +717,18 @@ export function Assistant({ focusOnMount = false }: { focusOnMount?: boolean }) 
       {errorMsg && (
         <div className="chat-error" role="alert">
           <AlertCircle className="size-3.5 shrink-0" />
-          <span>{errorMsg}</span>
+          <span className="flex-1">{errorMsg}</span>
+          {failedText && !busy && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-6 px-2 text-[10px]"
+              onClick={() => send(failedText, { skipUserAppend: true })}
+            >
+              Retry
+            </Button>
+          )}
         </div>
       )}
 
