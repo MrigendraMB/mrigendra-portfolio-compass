@@ -45,8 +45,7 @@ export const profile = {
     "Occasional hiking",
     "Following smartphones, laptops, GPUs & tech launches",
   ] as const,
-  // Supply public/cv.pdf and flip to true when a PDF CV is ready.
-  cvAvailable: false,
+  cvAvailable: true,
   cvUrl: "/cv.pdf",
 };
 
@@ -136,7 +135,7 @@ export const skillCategories: SkillCategory[] = [
 export type ProjectStatus = "completed" | "in-progress" | "active" | "published";
 
 export type PortfolioProject = {
-  id: "attention" | "rag" | "portfolio" | "tableau";
+  id: "attention" | "rag" | "pugyolink" | "rentrasid" | "portfolio" | "portfolio-v1" | "tableau";
   number: string;
   category: string;
   status: ProjectStatus;
@@ -144,7 +143,7 @@ export type PortfolioProject = {
   title: string;
   name: string;
   description: string;
-  contribution: string;
+  contribution?: string;
   stack: string[];
   detail: string;
   githubUrl?: string;
@@ -179,46 +178,83 @@ export const projects: PortfolioProject[] = [
     name: "Nepal Labour Law RAG System",
     description:
       "A Retrieval-Augmented Generation application in progress to answer questions about Nepalese labour law grounded in legal documents.",
-    contribution:
-      "Approximately halfway complete. Working through PDF document ingestion and building toward hybrid BM25 + vector retrieval, reranking, and RAG evaluation.",
     stack: ["FastAPI", "Streamlit", "PDF Ingestion", "BM25", "Vector Retrieval", "Reranking"],
     detail:
       "An ongoing build rather than a finished product. The target architecture pairs a FastAPI backend and Streamlit interface with PDF ingestion, BM25 lexical search, dense vector retrieval, reranking, and formal RAG evaluation on Nepalese labour law texts.",
     githubUrl: "https://github.com/MrigendraMB/RAG_System",
   },
   {
-    id: "portfolio",
+    id: "pugyolink",
     number: "03",
+    category: "FULL-STACK · FILE SHARING",
+    status: "in-progress",
+    statusLabel: "In Progress · Pending",
+    title: "PugyoLink — Full-Stack File-Sharing Web Application",
+    name: "PugyoLink — Full-Stack File-Sharing Web Application",
+    description:
+      "A temporary file-sharing platform featuring Google OAuth, guest uploads, password-protected links, expiration rules, download caps, and direct presigned-URL cloud uploads.",
+    stack: ["TypeScript", "React", "Google OAuth", "Presigned URLs"],
+    detail:
+      "Pending full-stack file-sharing web application featuring Google OAuth authentication, guest upload support, password-protected links, link expiration rules, download caps, and direct presigned-URL cloud uploads.",
+  },
+  {
+    id: "rentrasid",
+    number: "04",
+    category: "CIVIC-FINTECH · BILINGUAL EN/ने",
+    status: "in-progress",
+    statusLabel: "In Progress · Pending",
+    title: "RentRasid — Bilingual Civic-Fintech Rental App",
+    name: "RentRasid — Bilingual Civic-Fintech Rental App",
+    description:
+      "A mobile-first, EN/ने platform for rental tracking and tax-ready receipts in Nepal, including landlord/tenant workflows, QR onboarding, itemized utility billing, payment proof uploads, and theme support.",
+    stack: ["TypeScript", "React", "Bilingual EN/ने"],
+    detail:
+      "Pending mobile-first civic-fintech rental application tailored for Nepal with English and Nepali support, landlord/tenant workflows, QR onboarding, itemized utility billing, payment proof uploads, tax-ready receipts, and theme support.",
+  },
+  {
+    id: "portfolio",
+    number: "05",
     category: "FULL-STACK · AI ASSISTANT",
     status: "active",
     statusLabel: "Active · Full-Stack & AI",
-    title: "Personal Portfolio & AI Representative",
-    name: "Personal Portfolio Website",
+    title: "Personal Portfolio v2 & AI Representative",
+    name: "Personal Portfolio Website (v2)",
     description:
       "An interactive portfolio showcasing my background, honest skill profile, Tableau work, and a server-backed Gemini chatbot with Redis session memory.",
-    contribution:
-      "Upgraded with TanStack Start server routes, Gemini streaming, Upstash Redis multi-turn memory, Cloudflare Turnstile verification, and Recharts visualizations.",
     stack: ["React 19", "TypeScript", "TanStack Start", "Gemini API", "Upstash Redis", "Turnstile"],
     detail:
-      "Built on TanStack Start and Nitro for Vercel deployment. Features a private server-only profile context, rolling conversation summaries across visitor turns, IP-based rate limiting, and prompt-injection safeguards.",
+      "Built on TanStack Start and Nitro for deployment at mrigendramb.com.np. Features a private server-only profile context, rolling conversation summaries across visitor turns, IP-based rate limiting, and prompt-injection safeguards.",
     githubUrl: "https://github.com/MrigendraMB/mrigendra-portfolio-compass",
     liveUrl: "https://www.mrigendramb.com.np/",
   },
   {
+    id: "portfolio-v1",
+    number: "06",
+    category: "FRONTEND PROTOTYPE · ARCHIVE",
+    status: "completed",
+    statusLabel: "Completed · Prototype",
+    title: "Personal Portfolio v1 (Profile Vault Heist)",
+    name: "Personal Portfolio v1 (Profile Vault Heist)",
+    description:
+      "Initial themed frontend portfolio prototype built to validate interactive UI concepts and deployment workflows.",
+    stack: ["Frontend", "Interactive UI", "Vercel"],
+    detail:
+      "Earlier frontend portfolio prototype (Profile Vault Heist) built to test interactive UI concepts and deployment workflows before creating Personal Portfolio v2.",
+    liveUrl: "https://profile-vault-heist.vercel.app",
+  },
+  {
     id: "tableau",
-    number: "04",
+    number: "07",
     category: "DATA VISUALIZATION · TABLEAU",
     status: "published",
     statusLabel: "Published · Tableau Public",
     title: "Tableau Data Visualizations",
     name: "Tableau Public Dashboards & Visual Stories",
     description:
-      "Interactive dashboards and visual presentations created in Tableau to communicate patterns and insights clearly.",
-    contribution:
-      "Decent/intermediate Tableau work focused on dashboard layout, charts and graphs, and clear visual presentation of data across individual and group workbooks.",
-    stack: ["Tableau", "Dashboards", "Charts & Graphs", "Data Storytelling"],
+      "Interactive dashboards and visual presentations created in Tableau to translate multi-dimensional datasets into clear operational summaries.",
+    stack: ["Tableau Public", "Dashboards", "Charts & Graphs", "Data Storytelling"],
     detail:
-      "Includes three publicly listed Tableau Public workbooks (IDV_P, Indv_mrigendra, and collaborative DV_GroupAssignment). Visit my Tableau Public profile to inspect the interactive dashboards directly.",
+      "Includes three publicly listed Tableau Public workbooks: LosAngeles Domestic Violance Analysis, NYC Resturant Health Inspection, and Chicago Crashes analysis and visualization. Visit my Tableau Public profile to inspect the interactive dashboards directly.",
     liveUrl: "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
   },
 ];
@@ -226,6 +262,7 @@ export const projects: PortfolioProject[] = [
 export type TableauWorkbook = {
   id: string;
   title: string;
+  shortTitle: string;
   viewName: string;
   url: string;
   views: number;
@@ -235,35 +272,38 @@ export type TableauWorkbook = {
 // Verified live from https://public.tableau.com/public/apis/workbooks?profileName=mrigendra.man.baidhya7776
 export const tableauWorkbooks: TableauWorkbook[] = [
   {
-    id: "IDV_P_17948755814500",
-    title: "IDV_P",
+    id: "LosAngelesDomesticViolanceAnalysis",
+    title: "LosAngeles Domestic Violance Analysis",
+    shortTitle: "LA Domestic Violence",
     viewName: "Dashboard 1",
-    url: "https://public.tableau.com/views/IDV_P_17948755814500/Dashboard1",
-    views: 13,
+    url: "https://public.tableau.com/views/LosAngelesDomesticViolanceAnalysis/Dashboard1",
+    views: 3,
     scope: "Individual",
   },
   {
-    id: "Indv_mrigendra_17949664339420",
-    title: "Indv_mrigendra",
+    id: "NYCResturantHealthInspection_17976885367080",
+    title: "NYC Resturant Health Inspection",
+    shortTitle: "NYC Restaurant Health",
     viewName: "Dashboard 1",
-    url: "https://public.tableau.com/views/Indv_mrigendra_17949664339420/Dashboard1",
-    views: 10,
+    url: "https://public.tableau.com/views/NYCResturantHealthInspection_17976885367080/Dashboard1",
+    views: 1,
     scope: "Individual",
   },
   {
-    id: "DV_GroupAssignment_17956224033300",
-    title: "DV_GroupAssignment",
-    viewName: "Map",
-    url: "https://public.tableau.com/views/DV_GroupAssignment_17956224033300/Map",
-    views: 5,
-    scope: "Group Assignment",
+    id: "ChicagoCrashesanalysisandvisualization",
+    title: "Chicago Crashes analysis and visualization",
+    shortTitle: "Chicago Crashes",
+    viewName: "D1 What is happening",
+    url: "https://public.tableau.com/views/ChicagoCrashesanalysisandvisualization/D1Whatishappening",
+    views: 4,
+    scope: "Individual",
   },
 ];
 
 // Genuine academic/project milestone counts used in the Recharts overview (zero fabricated metrics).
 export const portfolioStatusSummary = [
-  { status: "Completed Capstone", count: 1 },
-  { status: "In Progress (~50%)", count: 1 },
+  { status: "Completed Projects", count: 2 },
+  { status: "In Progress / Pending", count: 3 },
   { status: "Active Full-Stack", count: 1 },
   { status: "Tableau Workbooks", count: tableauWorkbooks.length },
 ] as const;
@@ -283,7 +323,7 @@ export function getFallbackAnswer(question: string): { text: string; sources: st
     };
   if (/tableau|visual|chart|dashboard/.test(q))
     return {
-      text: `I have decent/intermediate experience with **Tableau** for dashboards, charts, and communicating insights visually. You can inspect my published workbooks (\`IDV_P\`, \`Indv_mrigendra\`, and \`DV_GroupAssignment\`) on [Tableau Public](${profile.tableauProfile}).`,
+      text: `I have decent/intermediate experience with **Tableau** for dashboards, charts, and communicating insights visually. You can inspect my published workbooks (\`LosAngeles Domestic Violance Analysis\`, \`NYC Resturant Health Inspection\`, and \`Chicago Crashes analysis and visualization\`) on [Tableau Public](${profile.tableauProfile}).`,
       sources: ["Data Visualization", "Tableau Public"],
     };
   if (/skill|stack|python|full-stack|full stack|hardware|job|role|hire|intern|remote/.test(q))
@@ -298,8 +338,8 @@ export function getFallbackAnswer(question: string): { text: string; sources: st
     };
   if (/project|build|work/.test(q))
     return {
-      text: "Here are my main projects:\n\n1. **Vision-Based Student Attention Analysis System** (Completed group capstone — I integrated the local ~3.5B Qwen LLM).\n2. **Nepal Labour Law RAG System** (In progress, ~50% — FastAPI, Streamlit, PDF ingestion, BM25 + vector retrieval, reranking, evaluation).\n3. **Personal Portfolio Website** (Active — TanStack Start, Gemini API, Redis memory, Turnstile, Recharts).\n4. **Tableau Data Visualizations** (Published on Tableau Public).",
-      sources: ["Projects 01-04"],
+      text: "Here are my main projects:\n\n1. **Vision-Based Student Attention Analysis System** (Completed group capstone — I integrated the local ~3.5B Qwen LLM).\n2. **Nepal Labour Law RAG System** (In progress, ~50% — FastAPI, Streamlit, PDF ingestion, BM25 + vector retrieval, reranking, evaluation).\n3. **PugyoLink** (Pending — temporary file-sharing platform with Google OAuth, password-protected links, expiration rules, and presigned-URL uploads).\n4. **RentRasid** (Pending — bilingual EN/ने civic-fintech rental tracking and tax-ready receipt app for Nepal).\n5. **Personal Portfolio v2** (Active — TanStack Start, Gemini API, Redis memory, Turnstile, Recharts) & **v1 (Profile Vault Heist)**.\n6. **Tableau Data Visualizations** (Published on Tableau Public).",
+      sources: ["Projects 01-07"],
     };
   return {
     text: `${profile.intro} I'm studying BCS at IIMS (affiliated with Taylor's University), have completed all academic modules, and have an 8-month industrial training period from January to August 2027 ahead of expected late-2027 graduation.\n\nAsk about my projects, technical skills, Tableau work, career goals, or contact details.`,

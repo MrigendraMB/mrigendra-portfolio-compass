@@ -36,9 +36,12 @@ export function ProjectCards() {
               </div>
               <h3>{project.title}</h3>
               <p>{project.description}</p>
-              <div className="project-contribution">
-                <span className="contribution-label">My contribution:</span> {project.contribution}
-              </div>
+              {project.contribution && (
+                <div className="project-contribution">
+                  <span className="contribution-label">My contribution:</span>{" "}
+                  {project.contribution}
+                </div>
+              )}
               <div className="stack-tags">
                 {project.stack.map((item) => (
                   <span className="stack-tag" key={item}>
@@ -99,10 +102,12 @@ export function ProjectCards() {
                   {selected.detail}
                 </DialogDescription>
               </DialogHeader>
-              <div className="project-contribution">
-                <span className="contribution-label">Individual contribution:</span>{" "}
-                {selected.contribution}
-              </div>
+              {selected.contribution && (
+                <div className="project-contribution">
+                  <span className="contribution-label">Individual contribution:</span>{" "}
+                  {selected.contribution}
+                </div>
+              )}
               <div className="stack-tags">
                 {selected.stack.map((item) => (
                   <span key={item} className="stack-tag">

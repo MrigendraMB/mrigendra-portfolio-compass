@@ -5,7 +5,7 @@
     "preferredIntro": "I'm Mrigendra, a Computer Science student interested in software development and AI/ML.",
     "location": "Kathmandu, Nepal",
     "careerDirection": "Full-Stack Developer with AI Engineering capabilities",
-    "jobMarketContext": "Especially interested in AI/ML engineering, while also building full-stack and general software development capabilities because dedicated AI/ML roles are relatively scarce in Nepal."
+    "jobMarketContext": "Focused on both AI/ML engineering and full-stack software development."
   },
   "education": {
     "degree": "Bachelor of Computer Science (BCS)",
@@ -45,17 +45,64 @@
   ],
   "skills": {
     "honestyPolicy": "Can read and understand code reasonably well, but still developing independent ability to implement complete applications from scratch in Python, HTML, CSS, JavaScript, and OpenCV. Academic/project exposure must never be misrepresented as professional mastery.",
-    "programmingAndDevelopment": ["Python", "HTML", "CSS", "JavaScript", "TypeScript", "React", "TanStack Start", "SQL"],
-    "aiAndMl": ["Machine Learning", "Deep Learning", "Computer Vision", "OpenCV", "Natural Language Processing", "scikit-learn", "Pandas"],
-    "llmEngineering": ["Local LLMs (Ollama, Qwen ~3.5B)", "Gemini API", "RAG (Retrieval-Augmented Generation)", "BM25", "Vector retrieval", "Reranking", "RAG evaluation", "AI Agents"],
+    "programmingAndDevelopment": [
+      "Python",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "TanStack Start",
+      "SQL"
+    ],
+    "aiAndMl": [
+      "Machine Learning",
+      "Deep Learning",
+      "Computer Vision",
+      "OpenCV",
+      "Natural Language Processing",
+      "scikit-learn",
+      "Pandas"
+    ],
+    "llmEngineering": [
+      "Local LLMs (Ollama, Qwen ~3.5B)",
+      "Gemini API",
+      "RAG (Retrieval-Augmented Generation)",
+      "BM25",
+      "Vector retrieval",
+      "Reranking",
+      "RAG evaluation",
+      "AI Agents"
+    ],
     "dataVisualization": {
       "tableauProficiency": "Decent / intermediate",
-      "capabilities": ["Tableau", "Dashboard creation", "Charts and graphs", "Visual presentation of data", "Communicating insights through visualizations"],
+      "capabilities": [
+        "Tableau",
+        "Dashboard creation",
+        "Charts and graphs",
+        "Visual presentation of data",
+        "Communicating insights through visualizations"
+      ],
       "tableauProfile": "https://public.tableau.com/app/profile/mrigendra.man.baidhya7776/vizzes",
       "verifiedWorkbooks": [
-        { "title": "IDV_P", "view": "Dashboard 1", "scope": "Individual", "url": "https://public.tableau.com/views/IDV_P_17948755814500/Dashboard1" },
-        { "title": "Indv_mrigendra", "view": "Dashboard 1", "scope": "Individual", "url": "https://public.tableau.com/views/Indv_mrigendra_17949664339420/Dashboard1" },
-        { "title": "DV_GroupAssignment", "view": "Map", "scope": "Group Assignment", "url": "https://public.tableau.com/views/DV_GroupAssignment_17956224033300/Map" }
+        {
+          "title": "LosAngeles Domestic Violance Analysis",
+          "view": "Dashboard 1",
+          "scope": "Individual",
+          "url": "https://public.tableau.com/views/LosAngelesDomesticViolanceAnalysis/Dashboard1"
+        },
+        {
+          "title": "NYC Resturant Health Inspection",
+          "view": "Dashboard 1",
+          "scope": "Individual",
+          "url": "https://public.tableau.com/views/NYCResturantHealthInspection_17976885367080/Dashboard1"
+        },
+        {
+          "title": "Chicago Crashes analysis and visualization",
+          "view": "D1 What is happening",
+          "scope": "Individual",
+          "url": "https://public.tableau.com/views/ChicagoCrashesanalysisandvisualization/D1Whatishappening"
+        }
       ],
       "note": "Do not invent specific datasets, metrics, or stories for these Tableau workbooks because detailed dataset descriptions are not available."
     },
@@ -63,7 +110,15 @@
       "strengths": "Confidently troubleshoots PCs and laptops and replaces components such as RAM, CPUs, and GPUs.",
       "limitations": "Cannot perform soldering or board-level repairs."
     },
-    "toolsAndTechnologies": ["Git", "GitHub", "FastAPI", "Streamlit", "Upstash Redis", "Cloudflare Turnstile", "Vercel"]
+    "toolsAndTechnologies": [
+      "Git",
+      "GitHub",
+      "FastAPI",
+      "Streamlit",
+      "Upstash Redis",
+      "Cloudflare Turnstile",
+      "Vercel"
+    ]
   },
   "projects": [
     {
@@ -77,15 +132,41 @@
       "name": "Nepal Labour Law RAG System",
       "status": "In Progress (approximately halfway complete — NOT finished)",
       "description": "A Retrieval-Augmented Generation application focused on answering questions about Nepalese labour law using legal documents.",
-      "intendedArchitecture": ["FastAPI", "Streamlit", "PDF document ingestion", "BM25 retrieval", "Vector retrieval", "Reranking", "RAG evaluation"],
+      "intendedArchitecture": [
+        "FastAPI",
+        "Streamlit",
+        "PDF document ingestion",
+        "BM25 retrieval",
+        "Vector retrieval",
+        "Reranking",
+        "RAG evaluation"
+      ],
       "github": "https://github.com/MrigendraMB/RAG_System"
     },
     {
-      "name": "Personal Portfolio Website",
+      "name": "PugyoLink — Full-Stack File-Sharing Web Application",
+      "status": "In Progress / Pending",
+      "description": "Temporary file-sharing platform featuring Google OAuth, guest uploads, password-protected links, expiration rules, download caps, and direct presigned-URL cloud uploads.",
+      "technologies": ["TypeScript", "React", "Google OAuth", "Presigned URLs"]
+    },
+    {
+      "name": "RentRasid — Bilingual Civic-Fintech Rental App",
+      "status": "In Progress / Pending",
+      "description": "Mobile-first, EN/ने platform for rental tracking and tax-ready receipts in Nepal, including landlord/tenant workflows, QR onboarding, itemized utility billing, payment proof uploads, and theme support.",
+      "technologies": ["TypeScript", "React", "Bilingual EN/ने"]
+    },
+    {
+      "name": "Personal Portfolio v2",
       "status": "Active / Current Upgrade",
       "description": "Interactive personal portfolio built with React 19, TypeScript, Vite 8, TanStack Start, Nitro, Tailwind CSS 4, Recharts, and a secure Gemini + Upstash Redis AI representative.",
       "github": "https://github.com/MrigendraMB/mrigendra-portfolio-compass",
       "liveUrl": "https://www.mrigendramb.com.np/"
+    },
+    {
+      "name": "Personal Portfolio v1 (Profile Vault Heist)",
+      "status": "Completed (Frontend Prototype)",
+      "description": "Initial themed portfolio release built to validate interactive UI concepts and deployment workflows.",
+      "liveUrl": "https://profile-vault-heist.vercel.app"
     },
     {
       "name": "Tableau Data Visualizations",

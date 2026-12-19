@@ -407,7 +407,7 @@ describe("Portfolio UI interactions", () => {
     }
   });
 
-  it("opens CV dialog, renders all 4 project cards, and renders Tableau showcase", () => {
+  it("renders downloadable CV link, renders all 7 project cards, and renders Tableau showcase", () => {
     render(
       <>
         <CVButton />
@@ -416,16 +416,22 @@ describe("Portfolio UI interactions", () => {
       </>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Download CV/i }));
-    expect(screen.getByText("CV coming soon")).toBeInTheDocument();
+    const cvLink = screen.getByRole("link", { name: /Download CV/i });
+    expect(cvLink).toHaveAttribute("href", "/cv.pdf");
+    expect(cvLink).toHaveAttribute("download", "Mrigendra_Man_Baidhya_Resume.pdf");
 
     expect(screen.getByText("Vision-Based Student Attention Analysis System")).toBeInTheDocument();
     expect(screen.getByText("Nepal Labour Law RAG System")).toBeInTheDocument();
+    expect(
+      screen.getByText("PugyoLink — Full-Stack File-Sharing Web Application"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("RentRasid — Bilingual Civic-Fintech Rental App")).toBeInTheDocument();
+    expect(screen.getByText("Personal Portfolio v1 (Profile Vault Heist)")).toBeInTheDocument();
     expect(screen.getByText("Completed · Group Capstone")).toBeInTheDocument();
     expect(screen.getByText("In Progress · ~50% Complete")).toBeInTheDocument();
-    expect(screen.getByText("IDV_P")).toBeInTheDocument();
-    expect(screen.getByText("Indv_mrigendra")).toBeInTheDocument();
-    expect(screen.getByText("DV_GroupAssignment")).toBeInTheDocument();
+    expect(screen.getByText("LosAngeles Domestic Violance Analysis")).toBeInTheDocument();
+    expect(screen.getByText("NYC Resturant Health Inspection")).toBeInTheDocument();
+    expect(screen.getByText("Chicago Crashes analysis and visualization")).toBeInTheDocument();
   });
 
   it("handles ContactForm submission to Formspree with error and success states", async () => {

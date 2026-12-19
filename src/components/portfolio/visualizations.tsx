@@ -92,7 +92,7 @@ export function TableauShowcase() {
             <BarChart data={tableauWorkbooks} margin={{ top: 10, right: 16, left: -12, bottom: 4 }}>
               <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis
-                dataKey="title"
+                dataKey="shortTitle"
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}

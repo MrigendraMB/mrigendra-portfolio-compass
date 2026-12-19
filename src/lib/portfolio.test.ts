@@ -21,25 +21,38 @@ describe("Portfolio facts", () => {
     expect(profile.education.industrialTraining).toContain("Jan - Aug 2027");
   });
 
-  it("keeps the CV as a placeholder until supplied", () => {
-    expect(profile.cvAvailable).toBe(false);
+  it("provides the downloadable CV PDF at /cv.pdf", () => {
+    expect(profile.cvAvailable).toBe(true);
+    expect(profile.cvUrl).toBe("/cv.pdf");
   });
 
-  it("represents all four projects with accurate status and group attribution", () => {
-    expect(projects).toHaveLength(4);
+  it("represents all seven projects with accurate status and group attribution", () => {
+    expect(projects).toHaveLength(7);
     const capstone = projects.find((p) => p.id === "attention");
     const rag = projects.find((p) => p.id === "rag");
+    const pugyolink = projects.find((p) => p.id === "pugyolink");
+    const rentrasid = projects.find((p) => p.id === "rentrasid");
+    const portfolioV1 = projects.find((p) => p.id === "portfolio-v1");
     expect(capstone?.status).toBe("completed");
     expect(capstone?.contribution).toContain("Qwen");
-    expect(capstone?.contribution.toLowerCase()).toContain("group");
+    expect(capstone?.contribution?.toLowerCase()).toContain("group");
+    expect(projects.filter((p) => p.id !== "attention" && p.contribution)).toHaveLength(0);
     expect(rag?.status).toBe("in-progress");
     expect(rag?.statusLabel).toContain("~50%");
+    expect(pugyolink?.status).toBe("in-progress");
+    expect(rentrasid?.status).toBe("in-progress");
+    expect(portfolioV1?.liveUrl).toBe("https://profile-vault-heist.vercel.app");
   });
 
   it("includes Tableau in Data Visualization skills and verified workbooks", () => {
     const viz = skillCategories.find((c) => c.id === "dataviz");
     expect(viz?.items.some((i) => i.name === "Tableau")).toBe(true);
     expect(tableauWorkbooks).toHaveLength(3);
+    expect(tableauWorkbooks.map((w) => w.title)).toEqual([
+      "LosAngeles Domestic Violance Analysis",
+      "NYC Resturant Health Inspection",
+      "Chicago Crashes analysis and visualization",
+    ]);
   });
 
   it("grounds fallback answers accurately without claiming solo capstone or finished RAG", () => {

@@ -51,7 +51,7 @@ export function CVButton() {
     <>
       {profile.cvAvailable ? (
         <Button variant="outline" size="lg" asChild>
-          <a href={profile.cvUrl} download>
+          <a href={profile.cvUrl} download="Mrigendra_Man_Baidhya_Resume.pdf">
             <Download />
             Download CV
           </a>

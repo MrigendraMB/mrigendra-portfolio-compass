@@ -18,6 +18,8 @@ describe("Chatbot prompt & conversational behavior", () => {
     expect(instructions).toContain("Do not repeat your introduction");
     expect(instructions).toContain("do not tack a follow-up question onto the end of every reply");
     expect(instructions).toContain("I'd be more than happy to...");
+    expect(instructions).toContain("polite, clear, and professional tone");
+    expect(instructions).toContain("Do NOT comment on job market scarcity");
   });
 
   it("clarifies AI identity and preserves factual honesty", () => {
