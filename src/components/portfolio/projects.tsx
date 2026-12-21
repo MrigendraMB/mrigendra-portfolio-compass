@@ -24,7 +24,7 @@ export function ProjectCards() {
       <div className="project-grid">
         {projects.map((project) => (
           <article
-            className={`project-card ${project.status === "in-progress" ? "project-card-progress" : ""}`}
+            className={`project-card ${project.featured ? "project-card-featured" : ""} ${project.status === "in-progress" ? "project-card-progress" : ""}`}
             key={project.id}
           >
             <div className="project-body">
@@ -35,6 +35,7 @@ export function ProjectCards() {
                 <span className={statusStyle[project.status]}>{project.statusLabel}</span>
               </div>
               <h3>{project.title}</h3>
+              {project.tagline && <p className="project-tagline">{project.tagline}</p>}
               <p>{project.description}</p>
               {project.contribution && (
                 <div className="project-contribution">
@@ -61,10 +62,10 @@ export function ProjectCards() {
                     </Button>
                   )}
                   {project.liveUrl && (
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant={project.featured ? "default" : "ghost"} size="sm" asChild>
                       <a href={project.liveUrl} target="_blank" rel="noreferrer">
                         <ExternalLink className="size-3.5" />
-                        Live
+                        {project.liveLabel ?? "Live"}
                       </a>
                     </Button>
                   )}
@@ -98,6 +99,7 @@ export function ProjectCards() {
                   <span className={statusStyle[selected.status]}>{selected.statusLabel}</span>
                 </div>
                 <DialogTitle className="pt-3 leading-relaxed">{selected.name}</DialogTitle>
+                {selected.tagline && <p className="project-tagline pt-1">{selected.tagline}</p>}
                 <DialogDescription className="pt-3 leading-relaxed">
                   {selected.detail}
                 </DialogDescription>
@@ -126,10 +128,10 @@ export function ProjectCards() {
                   </Button>
                 )}
                 {selected.liveUrl && (
-                  <Button asChild variant="outline">
+                  <Button asChild variant={selected.featured ? "default" : "outline"}>
                     <a href={selected.liveUrl} target="_blank" rel="noreferrer">
                       <ExternalLink />
-                      Open external link
+                      {selected.liveLabel ?? "Open external link"}
                       <ArrowUpRight />
                     </a>
                   </Button>

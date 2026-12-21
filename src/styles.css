@@ -501,6 +501,18 @@ svg {
 .project-card-progress {
   border-style: dashed;
 }
+.project-card-featured {
+  grid-column: 1 / -1;
+  border-color: oklch(0.69 0.195 43 / 45%);
+}
+.project-card-featured:hover {
+  border-color: var(--primary);
+}
+.project-tagline {
+  font: 12px var(--font-mono);
+  color: var(--primary);
+  margin-top: 6px;
+}
 .project-card:hover {
   border-color: var(--muted-foreground);
 }

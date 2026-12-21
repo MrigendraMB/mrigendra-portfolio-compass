@@ -142,18 +142,48 @@ export type PortfolioProject = {
   statusLabel: string;
   title: string;
   name: string;
+  tagline?: string;
+  featured?: boolean;
   description: string;
   contribution?: string;
   stack: string[];
   detail: string;
   githubUrl?: string;
   liveUrl?: string;
+  liveLabel?: string;
 };
 
 export const projects: PortfolioProject[] = [
   {
-    id: "attention",
+    id: "pugyolink",
     number: "01",
+    category: "FEATURED · FULL-STACK FILE SHARING",
+    status: "completed",
+    statusLabel: "Completed",
+    featured: true,
+    title: "PugyoLink",
+    name: "PugyoLink",
+    tagline: "Send it. It's there.",
+    description:
+      "A full-stack file-sharing platform that allows users to upload files and share them through secure, customizable links. It supports guest uploads, Google authentication, direct-to-cloud storage uploads, expiring links, password protection, and download limits.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "Supabase",
+      "PostgreSQL",
+      "Backblaze B2",
+      "AWS S3 SDK",
+    ],
+    detail:
+      "A full-stack file-sharing platform that allows users to upload files and share them through secure, customizable links. It supports guest uploads, Google authentication, direct-to-cloud storage uploads, expiring links, password protection, and download limits.",
+    liveUrl: "https://pugyolink-file-sharing.onrender.com",
+    liveLabel: "Live Demo",
+  },
+  {
+    id: "attention",
+    number: "02",
     category: "GROUP CAPSTONE · COMPUTER VISION & LLM",
     status: "completed",
     statusLabel: "Completed · Group Capstone",
@@ -170,7 +200,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "rag",
-    number: "02",
+    number: "03",
     category: "AI ENGINEERING · IN PROGRESS",
     status: "in-progress",
     statusLabel: "In Progress · ~50% Complete",
@@ -182,20 +212,6 @@ export const projects: PortfolioProject[] = [
     detail:
       "An ongoing build rather than a finished product. The target architecture pairs a FastAPI backend and Streamlit interface with PDF ingestion, BM25 lexical search, dense vector retrieval, reranking, and formal RAG evaluation on Nepalese labour law texts.",
     githubUrl: "https://github.com/MrigendraMB/RAG_System",
-  },
-  {
-    id: "pugyolink",
-    number: "03",
-    category: "FULL-STACK · FILE SHARING",
-    status: "in-progress",
-    statusLabel: "In Progress · Pending",
-    title: "PugyoLink — Full-Stack File-Sharing Web Application",
-    name: "PugyoLink — Full-Stack File-Sharing Web Application",
-    description:
-      "A temporary file-sharing platform featuring Google OAuth, guest uploads, password-protected links, expiration rules, download caps, and direct presigned-URL cloud uploads.",
-    stack: ["TypeScript", "React", "Google OAuth", "Presigned URLs"],
-    detail:
-      "Pending full-stack file-sharing web application featuring Google OAuth authentication, guest upload support, password-protected links, link expiration rules, download caps, and direct presigned-URL cloud uploads.",
   },
   {
     id: "rentrasid",
@@ -302,8 +318,8 @@ export const tableauWorkbooks: TableauWorkbook[] = [
 
 // Genuine academic/project milestone counts used in the Recharts overview (zero fabricated metrics).
 export const portfolioStatusSummary = [
-  { status: "Completed Projects", count: 2 },
-  { status: "In Progress / Pending", count: 3 },
+  { status: "Completed Projects", count: 3 },
+  { status: "In Progress / Pending", count: 2 },
   { status: "Active Full-Stack", count: 1 },
   { status: "Tableau Workbooks", count: tableauWorkbooks.length },
 ] as const;
@@ -311,15 +327,20 @@ export const portfolioStatusSummary = [
 // Deterministic offline/fallback helper used when server API env vars are unconfigured in local previews or unit tests.
 export function getFallbackAnswer(question: string): { text: string; sources: string[] } {
   const q = question.toLowerCase();
+  if (/pugyolink|file[- ]?shar|backblaze|presigned/.test(q))
+    return {
+      text: "**PugyoLink** (*Send it. It's there.*) is a completed full-stack file-sharing platform supporting guest uploads, Google authentication, direct-to-cloud uploads (Backblaze B2 / AWS S3 SDK), expiring links, password protection, and download limits. Built with React, TypeScript, Node.js, Express, Supabase, and PostgreSQL. [Live Demo](https://pugyolink-file-sharing.onrender.com)",
+      sources: ["Project 01", "Completed"],
+    };
   if (/capstone|attention|qwen/.test(q))
     return {
       text: "**Vision-Based Student Attention Analysis System** was a completed group capstone project. My primary contribution was integrating the LLM layer using a locally running Qwen model (~3.5B parameters), while teammates built the computer vision and attention-analysis components.",
-      sources: ["Project 01", "Group Capstone"],
+      sources: ["Project 02", "Group Capstone"],
     };
   if (/rag|labour|labor|law|fastapi|bm25/.test(q))
     return {
       text: "**Nepal Labour Law RAG System** is currently in progress (about halfway complete). The planned architecture includes FastAPI, Streamlit, PDF ingestion, BM25 + vector retrieval, reranking, and RAG evaluation.",
-      sources: ["Project 02", "In Progress"],
+      sources: ["Project 03", "In Progress"],
     };
   if (/tableau|visual|chart|dashboard/.test(q))
     return {
@@ -338,7 +359,7 @@ export function getFallbackAnswer(question: string): { text: string; sources: st
     };
   if (/project|build|work/.test(q))
     return {
-      text: "Here are my main projects:\n\n1. **Vision-Based Student Attention Analysis System** (Completed group capstone — I integrated the local ~3.5B Qwen LLM).\n2. **Nepal Labour Law RAG System** (In progress, ~50% — FastAPI, Streamlit, PDF ingestion, BM25 + vector retrieval, reranking, evaluation).\n3. **PugyoLink** (Pending — temporary file-sharing platform with Google OAuth, password-protected links, expiration rules, and presigned-URL uploads).\n4. **RentRasid** (Pending — bilingual EN/ने civic-fintech rental tracking and tax-ready receipt app for Nepal).\n5. **Personal Portfolio v2** (Active — TanStack Start, Gemini API, Redis memory, Turnstile, Recharts) & **v1 (Profile Vault Heist)**.\n6. **Tableau Data Visualizations** (Published on Tableau Public).",
+      text: "Here are my main projects:\n\n1. **PugyoLink** (Completed — full-stack file-sharing platform with React, TypeScript, Node.js, Express, Supabase, PostgreSQL, Backblaze B2, and AWS S3 SDK).\n2. **Vision-Based Student Attention Analysis System** (Completed group capstone — I integrated the local ~3.5B Qwen LLM).\n3. **Nepal Labour Law RAG System** (In progress, ~50% — FastAPI, Streamlit, PDF ingestion, BM25 + vector retrieval, reranking, evaluation).\n4. **RentRasid** (Pending — bilingual EN/ने civic-fintech rental tracking and tax-ready receipt app for Nepal).\n5. **Personal Portfolio v2** (Active — TanStack Start, Gemini API, Redis memory, Turnstile, Recharts) & **v1 (Profile Vault Heist)**.\n6. **Tableau Data Visualizations** (Published on Tableau Public).",
       sources: ["Projects 01-07"],
     };
   return {

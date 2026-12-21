@@ -420,11 +420,17 @@ describe("Portfolio UI interactions", () => {
     expect(cvLink).toHaveAttribute("href", "/cv.pdf");
     expect(cvLink).toHaveAttribute("download", "Mrigendra_Man_Baidhya_Resume.pdf");
 
+    const cards = screen.getAllByRole("article");
+    expect(cards[0]).toHaveTextContent("PugyoLink");
+    expect(cards[0]).toHaveTextContent("Send it. It's there.");
+    expect(cards[0]).toHaveTextContent("Completed");
+    const liveDemoLink = screen.getByRole("link", { name: /Live Demo/i });
+    expect(liveDemoLink).toHaveAttribute("href", "https://pugyolink-file-sharing.onrender.com");
+    expect(liveDemoLink).toHaveAttribute("target", "_blank");
+    expect(cards[0]).not.toHaveTextContent(/github/i);
+
     expect(screen.getByText("Vision-Based Student Attention Analysis System")).toBeInTheDocument();
     expect(screen.getByText("Nepal Labour Law RAG System")).toBeInTheDocument();
-    expect(
-      screen.getByText("PugyoLink — Full-Stack File-Sharing Web Application"),
-    ).toBeInTheDocument();
     expect(screen.getByText("RentRasid — Bilingual Civic-Fintech Rental App")).toBeInTheDocument();
     expect(screen.getByText("Personal Portfolio v1 (Profile Vault Heist)")).toBeInTheDocument();
     expect(screen.getByText("Completed · Group Capstone")).toBeInTheDocument();

@@ -122,6 +122,23 @@
   },
   "projects": [
     {
+      "name": "PugyoLink",
+      "tagline": "Send it. It's there.",
+      "status": "Completed",
+      "description": "A full-stack file-sharing platform that allows users to upload files and share them through secure, customizable links. It supports guest uploads, Google authentication, direct-to-cloud storage uploads, expiring links, password protection, and download limits.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Express",
+        "Supabase",
+        "PostgreSQL",
+        "Backblaze B2",
+        "AWS S3 SDK"
+      ],
+      "liveUrl": "https://pugyolink-file-sharing.onrender.com"
+    },
+    {
       "name": "Vision-Based Student Attention Analysis System",
       "status": "Completed (Group Capstone Project)",
       "description": "Computer vision-based system designed to analyze student attention in classroom recordings and provide teachers with insights.",
@@ -142,12 +159,6 @@
         "RAG evaluation"
       ],
       "github": "https://github.com/MrigendraMB/RAG_System"
-    },
-    {
-      "name": "PugyoLink — Full-Stack File-Sharing Web Application",
-      "status": "In Progress / Pending",
-      "description": "Temporary file-sharing platform featuring Google OAuth, guest uploads, password-protected links, expiration rules, download caps, and direct presigned-URL cloud uploads.",
-      "technologies": ["TypeScript", "React", "Google OAuth", "Presigned URLs"]
     },
     {
       "name": "RentRasid — Bilingual Civic-Fintech Rental App",

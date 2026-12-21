@@ -28,18 +28,33 @@ describe("Portfolio facts", () => {
 
   it("represents all seven projects with accurate status and group attribution", () => {
     expect(projects).toHaveLength(7);
+    expect(projects[0]?.id).toBe("pugyolink");
     const capstone = projects.find((p) => p.id === "attention");
     const rag = projects.find((p) => p.id === "rag");
     const pugyolink = projects.find((p) => p.id === "pugyolink");
     const rentrasid = projects.find((p) => p.id === "rentrasid");
     const portfolioV1 = projects.find((p) => p.id === "portfolio-v1");
+    expect(pugyolink?.status).toBe("completed");
+    expect(pugyolink?.statusLabel).toBe("Completed");
+    expect(pugyolink?.tagline).toBe("Send it. It's there.");
+    expect(pugyolink?.liveUrl).toBe("https://pugyolink-file-sharing.onrender.com");
+    expect(pugyolink?.githubUrl).toBeUndefined();
+    expect(pugyolink?.stack).toEqual([
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "Supabase",
+      "PostgreSQL",
+      "Backblaze B2",
+      "AWS S3 SDK",
+    ]);
     expect(capstone?.status).toBe("completed");
     expect(capstone?.contribution).toContain("Qwen");
     expect(capstone?.contribution?.toLowerCase()).toContain("group");
     expect(projects.filter((p) => p.id !== "attention" && p.contribution)).toHaveLength(0);
     expect(rag?.status).toBe("in-progress");
     expect(rag?.statusLabel).toContain("~50%");
-    expect(pugyolink?.status).toBe("in-progress");
     expect(rentrasid?.status).toBe("in-progress");
     expect(portfolioV1?.liveUrl).toBe("https://profile-vault-heist.vercel.app");
   });
