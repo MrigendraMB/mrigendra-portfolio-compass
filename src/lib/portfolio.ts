@@ -178,6 +178,7 @@ export const projects: PortfolioProject[] = [
     ],
     detail:
       "A full-stack file-sharing platform that allows users to upload files and share them through secure, customizable links. It supports guest uploads, Google authentication, direct-to-cloud storage uploads, expiring links, password protection, and download limits.",
+    githubUrl: "https://github.com/MrigendraMB/PugyoLink--File-Sharing",
     liveUrl: "https://pugyolink-file-sharing.onrender.com",
     liveLabel: "Live Demo",
   },

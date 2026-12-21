@@ -38,7 +38,7 @@ describe("Portfolio facts", () => {
     expect(pugyolink?.statusLabel).toBe("Completed");
     expect(pugyolink?.tagline).toBe("Send it. It's there.");
     expect(pugyolink?.liveUrl).toBe("https://pugyolink-file-sharing.onrender.com");
-    expect(pugyolink?.githubUrl).toBeUndefined();
+    expect(pugyolink?.githubUrl).toBe("https://github.com/MrigendraMB/PugyoLink--File-Sharing");
     expect(pugyolink?.stack).toEqual([
       "React",
       "TypeScript",

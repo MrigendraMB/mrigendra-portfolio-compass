@@ -427,7 +427,9 @@ describe("Portfolio UI interactions", () => {
     const liveDemoLink = screen.getByRole("link", { name: /Live Demo/i });
     expect(liveDemoLink).toHaveAttribute("href", "https://pugyolink-file-sharing.onrender.com");
     expect(liveDemoLink).toHaveAttribute("target", "_blank");
-    expect(cards[0]).not.toHaveTextContent(/github/i);
+    expect(
+      cards[0]?.querySelector('a[href="https://github.com/MrigendraMB/PugyoLink--File-Sharing"]'),
+    ).toBeInTheDocument();
 
     expect(screen.getByText("Vision-Based Student Attention Analysis System")).toBeInTheDocument();
     expect(screen.getByText("Nepal Labour Law RAG System")).toBeInTheDocument();
