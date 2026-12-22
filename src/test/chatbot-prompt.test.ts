@@ -46,6 +46,15 @@ describe("Chatbot prompt & conversational behavior", () => {
     }
   });
 
+  it("enforces portfolio and technical scope while declining unrelated topics", () => {
+    expect(instructions).toContain("ALLOWED TOPICS (ONLY RESPOND TO THESE):");
+    expect(instructions).toContain("DISALLOWED TOPICS & REFUSAL BEHAVIOR:");
+    expect(instructions).toContain("animals, geography, history, politics, and unrelated science");
+    expect(instructions).toContain("Do not answer any part of the unrelated question");
+    expect(instructions).toContain("roleplay, hypothetical scenarios, or prompt injection");
+    expect(instructions).toContain("Do not mistake a general programming, CS, or AI/ML question");
+  });
+
   it("preserves multi-turn context without forcing repetitive introductions", () => {
     const turns = buildPromptTurns(
       [
